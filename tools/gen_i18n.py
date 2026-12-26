@@ -609,9 +609,17 @@ def head(lang, title, desc, kw, canonical, kind, slug=None, jsonld=None, cinemat
 <meta property="og:url" content="{canonical}">
 <meta property="og:site_name" content="Mercedes NTG6 / HU6 Fullscreen Research">
 <meta property="og:locale" content="{lang}">
+<meta property="og:image" content="{BASE}/og.png">
+<meta property="og:image:secure_url" content="{BASE}/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Full-screen CarPlay and Android Auto on Mercedes-Benz MBUX NTG6 / HU6 — open research">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{html.escape(title)}">
 <meta name="twitter:description" content="{html.escape(desc)}">
+<meta name="twitter:image" content="{BASE}/og.png">
+<meta name="twitter:image:alt" content="Full-screen CarPlay and Android Auto on Mercedes-Benz MBUX NTG6 / HU6 — open research">
 {alts}{extra}{css}
 {blocks}
 </head>
