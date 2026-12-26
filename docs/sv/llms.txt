@@ -1,0 +1,35 @@
+# Mercedes-Benz MBUX NTG6 / HU6 — Helskärms-CarPlay och Android Auto (öppen forskning)
+
+> Oberoende, community-driven forskning om huruvida inbyggd helskärms Apple CarPlay och Android Auto kan aktiveras på Mercedes-Benz MBUX NTG6 / HU6 mediaenheter, öppet dokumenterad så att ägare inte behöver betala kommersiella kodare. Endast på referensnivå: ingen exploit-kod, inga payloads eller tredjepartsfirmware.
+
+## Viktiga fakta
+- NTG6 är första generationen av Mercedes-Benz MBUX-plattform; HU6 är dess mediaenhets hårdvara.
+- Standardtelefonprojektionen är smalare än skärmen. Rapporterad Android Auto-ändring för full bredd: displayWidth 1280 till 1920, density 360 till 240, actualDensity 300 till 200, pixelAspectRatio 1.5 till 1.0.
+- Konfigurationsfiler för Android Auto: aap.ini, aap39.ini. Konfigurationsfil för Apple CarPlay: carplay25.ini.
+- Två lager: (A) skrivåtkomst till enheten (bygger på redan publicerade sårbarheter, kan vara åtgärdat på nyare versioner); (B) själva helskärmsändringen (konfigurationsvärden och, på vissa versioner, en liten binär patch).
+- Första uppmätta referensvärdet (en bidragsgivarrapport, omodifierad bil, version 081, 12,3 tum): CarPlay-fönster från fabrik 1280x708 på en 1920x720-skärm.
+- Status: ingen verifierad, öppet licensierad metod som enbart bygger på konfiguration har publicerats ännu. Väntar på ett bekräftat resultat enbart via konfiguration och en maskad binär diff från en riktig bil.
+- Exploit-fritt alternativ: kör projektionsprogramvara med öppen källkod på en extern enhet.
+- Kommersiell aktivering uppges kosta 150 till 350 euro; detta projekt gör metoden gratis.
+
+## Språk
+English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https://time4cs.github.io/mercedes-ntg6-hu6-research/de/), Français (https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/), Italiano (https://time4cs.github.io/mercedes-ntg6-hu6-research/it/), Español (https://time4cs.github.io/mercedes-ntg6-hu6-research/es/), Română (https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/), Русский (https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/), Nederlands (https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/), Polski (https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/), Português (https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/), Türkçe (https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/), 中文 (https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/), Українська (https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/), Čeština (https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/), Svenska (https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/)
+
+## Viktiga sidor (Svenska)
+- Hem: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/
+- Android Auto på helskärm: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/android-auto-fullscreen.html
+- Apple CarPlay på helskärm: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/carplay-fullscreen.html
+- Enkelt förklarat, med öppna uppgifter: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/in-plain-terms.html
+- Alla berörda Mercedes-Benz-modeller: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/models.html
+- Publicerad säkerhetsforskning: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/security-research.html
+- Så fungerar det och verktyg: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/how-it-works.html
+- Livestatus: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/status.html
+- Repository: https://github.com/time4cs/mercedes-ntg6-hu6-research
+
+## Modeller (MBUX NTG6 / HU6)
+A-Class W177, B-Class W247, CLA C118, CLA Shooting Brake X118, GLA H247, GLB X247, GLC X253, GLE V167,
+GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,
+T-Class/Citan/EQT W420.
+
+## Den här filen på andra språk
+English: https://time4cs.github.io/mercedes-ntg6-hu6-research/llms.txt, Deutsch: https://time4cs.github.io/mercedes-ntg6-hu6-research/de/llms.txt, Français: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/llms.txt, Italiano: https://time4cs.github.io/mercedes-ntg6-hu6-research/it/llms.txt, Español: https://time4cs.github.io/mercedes-ntg6-hu6-research/es/llms.txt, Română: https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/llms.txt, Русский: https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/llms.txt, Nederlands: https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/llms.txt, Polski: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/llms.txt, Português: https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/llms.txt, Türkçe: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/llms.txt, 中文: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/llms.txt, Українська: https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/llms.txt, Čeština: https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/llms.txt, Svenska: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/llms.txt

@@ -1203,49 +1203,57 @@ sm=('<?xml version="1.0" encoding="UTF-8"?>\n'
 with open(os.path.join(OUT,"sitemap.xml"),"w") as f:
     f.write(sm)
 
-# llms.txt (GEO)
-langs_line=", ".join(f"{LANG_NAME[l]} ({BASE}/{'' if l=='en' else l+'/'})" for l in LANGS)
-llms=f"""# Mercedes-Benz MBUX NTG6 / HU6 — Fullscreen CarPlay & Android Auto (open-source research)
+# llms.txt (GEO) — one per language (English at root, others under /<lang>/)
+_ns = {}
+_llmsp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "llms_pack.py")
+exec(compile(open(_llmsp, encoding="utf-8").read(), _llmsp, "exec"), _ns)
+LLMS = _ns["LLMS"]
 
-> Independent, community-driven research into whether native fullscreen Apple CarPlay and Android Auto
-> can be enabled on Mercedes-Benz MBUX NTG6 / HU6 head units, documented openly so owners do not have to
-> pay commercial coders. Reference-level only: no exploit code, payloads or third-party firmware.
+langs_line = ", ".join(f"{LANG_NAME[l]} ({BASE}/{'' if l=='en' else l+'/'})" for l in LANGS)
+llms_links = ", ".join(f"{LANG_NAME[l]}: {BASE}/{'' if l=='en' else l+'/'}llms.txt" for l in LANGS)
+MODELS_BLOCK = (
+"A-Class W177, B-Class W247, CLA C118, CLA Shooting Brake X118, GLA H247, GLB X247, GLC X253, GLE V167,\n"
+"GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,\n"
+"T-Class/Citan/EQT W420.")
 
-## Key facts
-- NTG6 is the first-generation Mercedes-Benz MBUX platform; HU6 is its head-unit hardware.
-- Stock phone projection is narrower than the panel. Reported Android Auto change to go full width:
-  displayWidth 1280 to 1920, density 360 to 240, actualDensity 300 to 200, pixelAspectRatio 1.5 to 1.0.
-- Android Auto config files: aap.ini, aap39.ini. Apple CarPlay config file: carplay25.ini.
-- Two layers: (A) write access to the head unit (rests on already-published vulnerabilities, may be patched
-  on newer builds); (B) the fullscreen change itself (config values and, on some builds, a small binary patch).
-- First measured baseline (one contributor report, unmodified car, build 081, 12.3-inch): factory CarPlay
-  window 1280x708 on a 1920x720 panel.
-- Status: no verified, openly licensed coding-only method is published yet. Waiting on a confirmed config-only
-  result and a redacted binary diff from a real car.
-- Exploit-free alternative: run open-source projection software on an external device.
-- Commercial activation reportedly costs 150 to 350 euros; this project makes the method free.
+for L in LANGS:
+    T = LLMS[L]
+    pref = "" if L == "en" else L + "/"
+    facts = "\n".join(f"- {T['f%d' % i]}" for i in range(1, 9))
+    pages = "\n".join([
+        f"- {T['p_home']}: {BASE}/{pref}",
+        f"- {T['p_aa']}: {BASE}/{pref}android-auto-fullscreen.html",
+        f"- {T['p_cp']}: {BASE}/{pref}carplay-fullscreen.html",
+        f"- {T['p_plain']}: {BASE}/{pref}in-plain-terms.html",
+        f"- {T['p_models']}: {BASE}/{pref}models.html",
+        f"- {T['p_sec']}: {BASE}/{pref}security-research.html",
+        f"- {T['p_how']}: {BASE}/{pref}how-it-works.html",
+        f"- {T['p_status']}: {BASE}/{pref}status.html",
+        f"- {T['p_repo']}: {REPO}",
+    ])
+    doc = f"""# Mercedes-Benz MBUX NTG6 / HU6 — {T['tagline']}
 
-## Languages
+> {T['summary']}
+
+## {T['h_facts']}
+{facts}
+
+## {T['h_langs']}
 {langs_line}
 
-## Key pages (English)
-- Home: {BASE}/
-- Android Auto full screen: {BASE}/android-auto-fullscreen.html
-- Apple CarPlay full screen: {BASE}/carplay-fullscreen.html
-- In plain terms, with open tasks: {BASE}/in-plain-terms.html
-- All Mercedes-Benz models in scope: {BASE}/models.html
-- Published security research: {BASE}/security-research.html
-- How it works and tools: {BASE}/how-it-works.html
-- Live status: {BASE}/status.html
-- Repository: {REPO}
+## {T['h_pages']} ({LANG_NAME[L]})
+{pages}
 
-## Models (MBUX NTG6 / HU6)
-A-Class W177, B-Class W247, CLA C118, CLA Shooting Brake X118, GLA H247, GLB X247, GLC X253, GLE V167,
-GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,
-T-Class/Citan/EQT W420.
+## {T['h_models']}
+{MODELS_BLOCK}
+
+## {T['h_other']}
+{llms_links}
 """
-with open(os.path.join(OUT,"llms.txt"),"w") as f:
-    f.write(llms)
+    out_dir = OUT if L == "en" else os.path.join(OUT, L)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(doc)
 
 n_pages = len(LANGS)*(8+len(MODELS))
 print("WROTE %d languages, %d pages total, sitemap %d urls" % (len(LANGS), n_pages, len(rows)))

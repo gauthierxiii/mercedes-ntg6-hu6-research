@@ -1,0 +1,35 @@
+# Mercedes-Benz MBUX NTG6 / HU6 — CarPlay et Android Auto en plein écran (recherche open source)
+
+> Recherche indépendante et communautaire sur la possibilité d'activer Apple CarPlay et Android Auto natifs en plein écran sur les systèmes multimédias Mercedes-Benz MBUX NTG6 / HU6, documentée ouvertement pour que les propriétaires n'aient pas à payer des codeurs commerciaux. Niveau de référence uniquement : aucun code d'exploitation, charge utile ni micrologiciel tiers.
+
+## Faits essentiels
+- NTG6 est la première génération de la plateforme MBUX de Mercedes-Benz ; HU6 est son matériel multimédia.
+- La projection téléphone d'origine est plus étroite que l'écran. Modification Android Auto signalée pour occuper toute la largeur : displayWidth 1280 vers 1920, density 360 vers 240, actualDensity 300 vers 200, pixelAspectRatio 1.5 vers 1.0.
+- Fichiers de configuration Android Auto : aap.ini, aap39.ini. Fichier de configuration Apple CarPlay : carplay25.ini.
+- Deux couches : (A) l'accès en écriture au système (repose sur des vulnérabilités déjà publiées, peut être corrigé sur les versions plus récentes) ; (B) la modification plein écran elle-même (valeurs de configuration et, sur certaines versions, un petit correctif binaire).
+- Première mesure de référence (un témoignage de contributeur, voiture non modifiée, version 081, 12,3 pouces) : fenêtre CarPlay d'usine de 1280x708 sur un écran de 1920x720.
+- État : aucune méthode vérifiée et sous licence ouverte reposant uniquement sur le codage n'est encore publiée. En attente d'un résultat confirmé uniquement par configuration et d'un diff binaire expurgé provenant d'une vraie voiture.
+- Alternative sans exploitation : exécuter un logiciel de projection open source sur un appareil externe.
+- L'activation commerciale coûterait de 150 à 350 euros ; ce projet rend la méthode gratuite.
+
+## Langues
+English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https://time4cs.github.io/mercedes-ntg6-hu6-research/de/), Français (https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/), Italiano (https://time4cs.github.io/mercedes-ntg6-hu6-research/it/), Español (https://time4cs.github.io/mercedes-ntg6-hu6-research/es/), Română (https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/), Русский (https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/), Nederlands (https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/), Polski (https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/), Português (https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/), Türkçe (https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/), 中文 (https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/), Українська (https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/), Čeština (https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/), Svenska (https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/)
+
+## Pages clés (Français)
+- Accueil: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/
+- Android Auto en plein écran: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/android-auto-fullscreen.html
+- Apple CarPlay en plein écran: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/carplay-fullscreen.html
+- En termes simples, avec les tâches ouvertes: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/in-plain-terms.html
+- Tous les modèles Mercedes-Benz concernés: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/models.html
+- Recherche de sécurité publiée: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/security-research.html
+- Fonctionnement et outils: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/how-it-works.html
+- État en direct: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/status.html
+- Dépôt: https://github.com/time4cs/mercedes-ntg6-hu6-research
+
+## Modèles (MBUX NTG6 / HU6)
+A-Class W177, B-Class W247, CLA C118, CLA Shooting Brake X118, GLA H247, GLB X247, GLC X253, GLE V167,
+GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,
+T-Class/Citan/EQT W420.
+
+## Ce fichier dans d'autres langues
+English: https://time4cs.github.io/mercedes-ntg6-hu6-research/llms.txt, Deutsch: https://time4cs.github.io/mercedes-ntg6-hu6-research/de/llms.txt, Français: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/llms.txt, Italiano: https://time4cs.github.io/mercedes-ntg6-hu6-research/it/llms.txt, Español: https://time4cs.github.io/mercedes-ntg6-hu6-research/es/llms.txt, Română: https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/llms.txt, Русский: https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/llms.txt, Nederlands: https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/llms.txt, Polski: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/llms.txt, Português: https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/llms.txt, Türkçe: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/llms.txt, 中文: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/llms.txt, Українська: https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/llms.txt, Čeština: https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/llms.txt, Svenska: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/llms.txt

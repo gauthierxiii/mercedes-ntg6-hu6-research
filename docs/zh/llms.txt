@@ -1,0 +1,35 @@
+# Mercedes-Benz MBUX NTG6 / HU6 — 全屏 CarPlay 与 Android Auto（开源研究）
+
+> 一项独立的、由社区推动的研究，探讨能否在梅赛德斯-奔驰 MBUX NTG6 / HU6 车机上启用原生全屏 Apple CarPlay 和 Android Auto，并公开记录，使车主无需向商业刷机者付费。仅为参考层面：不提供漏洞利用代码、载荷或第三方固件。
+
+## 关键事实
+- NTG6 是梅赛德斯-奔驰 MBUX 平台的第一代；HU6 是其车机硬件。
+- 原厂手机投屏比屏幕窄。据报告，使 Android Auto 全宽的改动为：displayWidth 从 1280 改为 1920，density 从 360 改为 240，actualDensity 从 300 改为 200，pixelAspectRatio 从 1.5 改为 1.0。
+- Android Auto 配置文件：aap.ini、aap39.ini。Apple CarPlay 配置文件：carplay25.ini。
+- 两个层面：(A) 对车机的写入权限（依赖于已公开的漏洞，在较新版本上可能已被修补）；(B) 全屏改动本身（配置值，在某些版本上还需一个小的二进制补丁）。
+- 首个实测基准（一位贡献者的报告，未改装车辆，版本 081，12.3 英寸）：原厂 CarPlay 窗口为 1280x708，屏幕为 1920x720。
+- 状态：目前尚未发布经过验证、以开放许可证授权、仅靠配置的方法。正在等待一个仅通过配置确认的结果，以及来自真实车辆的脱敏二进制差异。
+- 无漏洞利用的替代方案：在外部设备上运行开源投屏软件。
+- 据报道，商业激活费用为 150 至 350 欧元；本项目让该方法免费。
+
+## 语言
+English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https://time4cs.github.io/mercedes-ntg6-hu6-research/de/), Français (https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/), Italiano (https://time4cs.github.io/mercedes-ntg6-hu6-research/it/), Español (https://time4cs.github.io/mercedes-ntg6-hu6-research/es/), Română (https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/), Русский (https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/), Nederlands (https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/), Polski (https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/), Português (https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/), Türkçe (https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/), 中文 (https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/), Українська (https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/), Čeština (https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/), Svenska (https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/)
+
+## 主要页面 (中文)
+- 首页: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/
+- Android Auto 全屏: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/android-auto-fullscreen.html
+- Apple CarPlay 全屏: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/carplay-fullscreen.html
+- 通俗说明与开放任务: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/in-plain-terms.html
+- 所有相关的梅赛德斯-奔驰车型: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/models.html
+- 已发布的安全研究: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/security-research.html
+- 工作原理与工具: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/how-it-works.html
+- 实时状态: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/status.html
+- 代码仓库: https://github.com/time4cs/mercedes-ntg6-hu6-research
+
+## 车型（MBUX NTG6 / HU6）
+A-Class W177, B-Class W247, CLA C118, CLA Shooting Brake X118, GLA H247, GLB X247, GLC X253, GLE V167,
+GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,
+T-Class/Citan/EQT W420.
+
+## 本文件的其他语言版本
+English: https://time4cs.github.io/mercedes-ntg6-hu6-research/llms.txt, Deutsch: https://time4cs.github.io/mercedes-ntg6-hu6-research/de/llms.txt, Français: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/llms.txt, Italiano: https://time4cs.github.io/mercedes-ntg6-hu6-research/it/llms.txt, Español: https://time4cs.github.io/mercedes-ntg6-hu6-research/es/llms.txt, Română: https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/llms.txt, Русский: https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/llms.txt, Nederlands: https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/llms.txt, Polski: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/llms.txt, Português: https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/llms.txt, Türkçe: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/llms.txt, 中文: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/llms.txt, Українська: https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/llms.txt, Čeština: https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/llms.txt, Svenska: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/llms.txt

@@ -1,20 +1,14 @@
 # Mercedes-Benz MBUX NTG6 / HU6 — Fullscreen CarPlay & Android Auto (open-source research)
 
-> Independent, community-driven research into whether native fullscreen Apple CarPlay and Android Auto
-> can be enabled on Mercedes-Benz MBUX NTG6 / HU6 head units, documented openly so owners do not have to
-> pay commercial coders. Reference-level only: no exploit code, payloads or third-party firmware.
+> Independent, community-driven research into whether native fullscreen Apple CarPlay and Android Auto can be enabled on Mercedes-Benz MBUX NTG6 / HU6 head units, documented openly so owners do not have to pay commercial coders. Reference-level only: no exploit code, payloads or third-party firmware.
 
 ## Key facts
 - NTG6 is the first-generation Mercedes-Benz MBUX platform; HU6 is its head-unit hardware.
-- Stock phone projection is narrower than the panel. Reported Android Auto change to go full width:
-  displayWidth 1280 to 1920, density 360 to 240, actualDensity 300 to 200, pixelAspectRatio 1.5 to 1.0.
+- Stock phone projection is narrower than the panel. Reported Android Auto change to go full width: displayWidth 1280 to 1920, density 360 to 240, actualDensity 300 to 200, pixelAspectRatio 1.5 to 1.0.
 - Android Auto config files: aap.ini, aap39.ini. Apple CarPlay config file: carplay25.ini.
-- Two layers: (A) write access to the head unit (rests on already-published vulnerabilities, may be patched
-  on newer builds); (B) the fullscreen change itself (config values and, on some builds, a small binary patch).
-- First measured baseline (one contributor report, unmodified car, build 081, 12.3-inch): factory CarPlay
-  window 1280x708 on a 1920x720 panel.
-- Status: no verified, openly licensed coding-only method is published yet. Waiting on a confirmed config-only
-  result and a redacted binary diff from a real car.
+- Two layers: (A) write access to the head unit (rests on already-published vulnerabilities, may be patched on newer builds); (B) the fullscreen change itself (config values and, on some builds, a small binary patch).
+- First measured baseline (one contributor report, unmodified car, build 081, 12.3-inch): factory CarPlay window 1280x708 on a 1920x720 panel.
+- Status: no verified, openly licensed coding-only method is published yet. Waiting on a confirmed config-only result and a redacted binary diff from a real car.
 - Exploit-free alternative: run open-source projection software on an external device.
 - Commercial activation reportedly costs 150 to 350 euros; this project makes the method free.
 
@@ -36,3 +30,6 @@ English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https:
 A-Class W177, B-Class W247, CLA C118, CLA Shooting Brake X118, GLA H247, GLB X247, GLC X253, GLE V167,
 GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,
 T-Class/Citan/EQT W420.
+
+## This file in other languages
+English: https://time4cs.github.io/mercedes-ntg6-hu6-research/llms.txt, Deutsch: https://time4cs.github.io/mercedes-ntg6-hu6-research/de/llms.txt, Français: https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/llms.txt, Italiano: https://time4cs.github.io/mercedes-ntg6-hu6-research/it/llms.txt, Español: https://time4cs.github.io/mercedes-ntg6-hu6-research/es/llms.txt, Română: https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/llms.txt, Русский: https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/llms.txt, Nederlands: https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/llms.txt, Polski: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/llms.txt, Português: https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/llms.txt, Türkçe: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/llms.txt, 中文: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/llms.txt, Українська: https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/llms.txt, Čeština: https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/llms.txt, Svenska: https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/llms.txt
