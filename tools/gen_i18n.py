@@ -820,6 +820,12 @@ print("translations loaded for:", ", ".join(LANGS))
 # ===========================================================================
 # PAGE BUILDERS
 # ===========================================================================
+HOME_WIRELESS_CTA = {
+ "en":"Wireless CarPlay","de":"Drahtloses CarPlay","fr":"CarPlay sans fil","it":"CarPlay wireless",
+ "es":"CarPlay inalámbrico","ro":"CarPlay wireless","ru":"Беспроводной CarPlay","nl":"Draadloos CarPlay",
+ "pl":"Bezprzewodowe CarPlay","pt":"CarPlay sem fios","tr":"Kablosuz CarPlay","zh":"无线 CarPlay",
+ "uk":"Бездротовий CarPlay","cs":"Bezdrátové CarPlay","sv":"Trådlöst CarPlay"}
+
 def page_index(lang):
     canonical = absurl(lang,"index")
     title = t(lang,"home_title"); desc = t(lang,"home_desc")
@@ -850,6 +856,7 @@ def page_index(lang):
   <p class="sub anim" style="--d:0.28s">{t(lang,'home_sub')}</p>
   <div class="cta-row">
     <a class="cta" style="--d:0.4s" href="{href(lang,'how')}">{t(lang,'cta_how')}</a>
+    <a class="cta ghost" style="--d:0.44s" href="{href(lang,'wireless')}">{HOME_WIRELESS_CTA[lang]}</a>
     <a class="cta ghost" style="--d:0.48s" href="{href(lang,'status')}">{t(lang,'cta_status')}</a>
     <a class="cta ghost" style="--d:0.52s" href="{href(lang,'plain')}#tasks">{t(lang,'cta_tasks')}</a>
     <a class="cta ghost" style="--d:0.56s" href="{REPO}">{t(lang,'cta_github')}</a>
