@@ -1225,7 +1225,7 @@ def page_explorer():
     policy = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
     top = top.replace("<head>", "<head>\n"+policy).replace("</head>", style+"</style>\n</head>")
     hero = inner_top("en","","explorer",None,"Configuration Explorer",[APPLE,ANDROID],
-                     "Local processing · v0.3","Configuration Explorer",f'<p class="lede">{desc}</p>')
+                     "Local processing · v0.4","Configuration Explorer",f'<p class="lede">{desc}</p>')
     page = "\n".join([top, hero.replace("\n  \n", "\n"), content, "</main>", footer("en"), page_end()])
     for asset in ("home.css", "style.css", "main.js"):
         page = page.replace(ROOT+asset, asset)

@@ -67,7 +67,7 @@ const BackupAnalyzer = (() => {
   const inflate = (file, type) => file.stream().pipeThrough(new DecompressionStream(type));
   async function scan(file, signal = new AbortController().signal, progress = ()=>{}) {
     const found = [];
-    let entries = 0, retained = 0, skipped = 0;
+    let hashed = 0, entries = 0, retained = 0, skipped = 0;
     function tick() {
       signal.throwIfAborted();
       check(++entries <= 250000, 'More than 250,000 entries.');
@@ -78,13 +78,24 @@ const BackupAnalyzer = (() => {
       if (!match) return;
       check(found.length < 200, 'Too many matching entries.');
       const row = {...match, size, status:regular ? 'Listed' : 'Link or special entry'};
-      if (regular && row.name.endsWith('.ini')) {
-        if (size === 0 || size > MiB || retained+size > 4*MiB) row.status='Empty or over size limit';
+      if (regular) {
+        const ini = row.name.endsWith('.ini');
+        if (!size || size > (ini ? 1 : 64)*MiB || hashed+size > 128*MiB)
+          row.status='Empty or over size limit';
         else {
           const bytes = await getBytes();
-          retained += size;
-          try { row.text=text(bytes); row.status='Ready'; }
-          catch { row.status='Unsupported text encoding'; }
+          hashed += size;
+          signal.throwIfAborted();
+          if (globalThis.crypto?.subtle) {
+            const digest = await crypto.subtle.digest('SHA-256',bytes);
+            row.hash = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+            row.status='SHA-256 checked';
+          } else row.status='SHA-256 unavailable';
+          if (ini && retained+size <= 4*MiB) {
+            retained += size;
+            try { row.text=text(bytes); row.status='Ready'; }
+            catch { row.status='Unsupported text encoding'; }
+          }
         }
       }
       found.push(row);
@@ -96,7 +107,7 @@ const BackupAnalyzer = (() => {
     };
     const magic = await slice(0, 4);
     if (magic[0]===80 && magic[1]===75) {
-      // Only read the directory and selected INI bodies. Reject split and ZIP64 archives.
+      // Only read the directory and selected component bodies. Reject split and ZIP64 archives.
       const tail = await slice(Math.max(0,file.size-65557),Math.min(file.size,65557));
       const end = new DataView(tail.buffer);
       let i=tail.length-22;
@@ -116,7 +127,7 @@ const BackupAnalyzer = (() => {
         check(next<=length && !u16(34) && Math.max(size,packed,off)<0xffffffff,'Invalid or ZIP64 entry.');
         const path=decode(data.subarray(pos+46,pos+46+nameLen));
         if(!path.endsWith('/')) await collect(path,size,kind===0||kind===8,async()=>{
-          check(!(flags&1) && (method===0||method===8) && packed<=2*MiB,'Encrypted or unsupported ZIP settings entry.');
+          check(!(flags&1) && (method===0||method===8) && packed<=65*MiB,'Encrypted or unsupported ZIP component entry.');
           const h=new DataView((await slice(off,30)).buffer);
           check(h.getUint32(0,true)===0x04034b50 && h.getUint16(8,true)===method && !(h.getUint16(6,true)&1));
           const len=h.getUint16(26,true), from=off+30+len+h.getUint16(28,true);
@@ -131,7 +142,7 @@ const BackupAnalyzer = (() => {
               sum^=byte;
               for(let k=0;k<8;k++)sum=(sum>>>1)^((sum&1)?0xedb88320:0);
             }
-            check((~sum>>>0)===crc,'ZIP settings checksum mismatch.');
+            check((~sum>>>0)===crc,'ZIP component checksum mismatch.');
             return bytes;
           } finally { await r.close(); }
         });
@@ -178,6 +189,18 @@ const BackupAnalyzer = (() => {
     }
     return {found,entries,skipped};
   }
-  return {scan};
+  function compare(a,b) {
+    return [...targets.keys()].map(name=>{
+      const sides=[a,b].map(rows=>rows.filter(r=>r.name===name));
+      const [x,y]=sides.map(rows=>rows[0]);
+      const labels=sides.map(rows=>!rows.length?'Missing':rows.length>1?'Multiple':
+        !rows[0].hash?'Unavailable':rows[0].size.toLocaleString('en-US')+' B');
+      let result='Unknown';
+      if(sides.every(rows=>rows.length===1 && rows[0].hash))
+        result=x.hash===y.hash?'Identical':'Changed';
+      return {name:name==='remoteui'?'RemoteUI':name,labels,result};
+    });
+  }
+  return {scan,compare};
 })();
 if (typeof module !== 'undefined') module.exports = BackupAnalyzer;

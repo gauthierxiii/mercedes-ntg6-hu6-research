@@ -37,14 +37,25 @@
 </style>
 <div class="explorer">
 <section class="glass pad" id="backup" aria-labelledby="archive-title">
-<div class="bar"><h2 id="archive-title">Backup Analyzer <small>v0.3</small></h2><button id="sample">Try sample archives</button></div>
-<p>Select existing backups you are authorized to inspect. Backups can contain private data. Never post an entire archive. Choose multiple parts together. This tool looks for <code>carplay25.ini</code>, <code>aap.ini</code>, <code>aap39.ini</code>, <code>RemoteUI</code> and <code>libconn_carplay.so</code>.</p>
-<div class="bar"><input id="archives" type="file" multiple accept=".tar,.tgz,.tar.gz,.zip" aria-label="Select TAR, TGZ or ZIP archives"><button id="cancelScan" hidden>Stop</button><button id="forget">Clear all</button></div>
+<div class="bar"><h2 id="archive-title">Backup Analyzer <small>v0.4</small></h2><button id="sample">Try sample archives</button></div>
+<p>Compare authorized backups from the same head unit and software build. Add all parts for each side. Files stay in your browser.</p>
+<div class="compare-grid">
+<label><b>A · Reference</b><input id="archives" type="file" multiple accept=".tar,.tgz,.tar.gz,.zip"></label>
+<label><b>B · Comparison</b><input id="archivesB" type="file" multiple accept=".tar,.tgz,.tar.gz,.zip"></label>
+</div>
+<div class="bar"><button class="cta" id="compareFiles">Scan &amp; compare</button><button id="cancelScan" hidden>Stop</button><button id="forget">Clear all</button></div>
 <div id="scanStatus" role="status">No archives selected. You can also paste INI text below.</div>
+<div id="comparison" hidden>
+<h3>Component comparison</h3>
+<div style="overflow:auto"><table style="min-width:420px"><thead><tr><th>Component</th><th>A</th><th>B</th><th>SHA-256</th></tr></thead><tbody id="components"></tbody></table></div>
+<p>Matched by file name. Check the paths below. Missing, duplicate or unreadable entries are unknown. A change alone cannot establish fullscreen activation.</p>
+<div class="bar"><button id="saveComponents">Download component summary</button><a href="https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/16" target="_blank" rel="noopener">Share observations in issue #16 ↗</a></div>
+<p>Only component names and comparison results are exported. Review before sharing.</p>
+</div>
 <div id="inventory"></div>
 <details><summary>Which backup parts should I check?</summary>
 <p>Look in the RemoteUI component archive for the renderer. The runtime CarPlay file may be in a separate filesystem archive covering <code>/var</code>. A directory name alone does not establish that the file was captured. A link entry does not contain its target.</p>
-<p>Supported formats include standard TAR, gzip-compressed TAR and single-volume ZIP (stored or deflated settings). No nested archives, encrypted settings or ZIP64. Up to 12 files, 8 GiB per archive and 8 GiB of streamed TAR data per file. Each INI must fit in 1 MiB. Only matching INI text is retained for comparison. Nothing is unpacked to disk. Paths stay in this page and are omitted from the report.</p>
+<p>Supported formats include standard TAR, gzip-compressed TAR and single-volume ZIP (stored or deflated files). No nested archives, encrypted entries or ZIP64. Up to 12 files, 8 GiB per archive and 8 GiB of streamed TAR data per file. Each INI must fit in 1 MiB. SHA-256 uses Web Crypto on HTTPS or localhost. Binaries up to 64 MiB each are read in memory, with a combined hashing limit of 128 MiB per archive. Nothing is unpacked to disk. Paths stay in this page and are omitted from the report.</p>
 </details>
 <a href="https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/13">Share a reviewed HU6 API 081 comparison on GitHub ↗</a>
 </section>
@@ -165,7 +176,8 @@ const archiveSource={a:'',b:''};
 function discardArchives(){
   if(job)job.abort();
   job=null;
-  el('archives').value='';
+  el('archives').value=el('archivesB').value='';
+  clearComparison();
   el('inventory').replaceChildren();
   el('cancelScan').hidden=true;
   el('scanStatus').textContent='No archives selected.';
@@ -182,7 +194,32 @@ function openEntry(id,item,sample,filename){
   el('platform').value=item.name==='carplay25.ini'?'Apple CarPlay':'Android Auto';
   update();
 }
-async function scanFiles(files,sample=false){
+function clearComparison(){
+  el('comparison').hidden=true;
+  el('components').replaceChildren();
+  el('saveComponents').onclick=null;
+}
+function showComparison(sides,sample){
+  const rows=BackupAnalyzer.compare(...sides);
+  const summary=['# NTG6 component comparison',sample?'SYNTHETIC EXAMPLE':'User-selected backups',
+    'Matched by basename. Same build and activation status unverified.','',
+    '| Component | SHA-256 comparison |','| --- | --- |'];
+  for(const {name,labels,result} of rows){
+    const tr=el('components').insertRow();
+    for(const value of [name,...labels,result])tr.insertCell().textContent=value;
+    if(result==='Changed')tr.dataset.change='yes';
+    summary.push('| '+name+' | '+result+' |');
+  }
+  el('saveComponents').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([summary.join('\n')],{type:'text/markdown'}));
+    link.download='ntg6-components.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  el('comparison').hidden=false;
+}
+async function scanFiles(files,sample=false,split=files.length){
+  clearComparison();
+  const sides=[[],[]];
   if(job)job.abort();
   const controller=new AbortController();
   job=controller;
@@ -196,11 +233,12 @@ async function scanFiles(files,sample=false){
     return;
   }
   for(const [index,file] of files.entries()){
+    const side=index<split?0:1;
     const label='Archive '+(index+1)+' of '+files.length;
     status.textContent=label+' · Scanning locally…';
     const group=document.createElement('article');
     const heading=document.createElement('h3');
-    heading.textContent=(sample?'Synthetic · ':'')+file.name;
+    heading.textContent=(side?'B · ':'A · ')+(sample?'Synthetic · ':'')+file.name;
     group.append(heading);root.append(group);
     const note=document.createElement('p');group.append(note);
     try{
@@ -208,6 +246,7 @@ async function scanFiles(files,sample=false){
         if(job===controller)status.textContent=label+' · '+n+' entries checked';
       });
       if(job!==controller)return;
+      sides[side].push(...data.found);
       count+=data.found.length;
       note.textContent=data.entries+' headers checked · '+data.found.length+' matching entries'+
         (data.skipped?' · '+data.skipped+' special entries skipped':'');
@@ -235,10 +274,21 @@ async function scanFiles(files,sample=false){
   if(job!==controller)return;
   status.textContent=(sample?'Synthetic example · ':'')+count+' matches across '+files.length+' archives. '+
     (failed?failed+' incomplete. ':'')+(count?'Use Load A and Load B for matching INI files.':'No target names found in completed scans.');
+  if(!failed && split && split<files.length)showComparison(sides,sample);
+  if(failed)status.textContent+=' Comparison withheld because a scan failed.';
   el('cancelScan').hidden=true;
   job=null;
 }
-el('archives').onchange=e=>{if(e.target.files.length){if(demo||sampleMode)loadExample(false);scanFiles(Array.from(e.target.files))}};
+el('archives').onchange=el('archivesB').onchange=()=>{
+  job?.abort();job=null;clearComparison();loadExample(false);
+  el('inventory').replaceChildren();el('cancelScan').hidden=true;
+  el('scanStatus').textContent='Ready. Scan one side for inventory or both sides to compare.';
+};
+el('compareFiles').onclick=()=>{
+  const a=Array.from(el('archives').files),b=Array.from(el('archivesB').files);
+  loadExample(false);
+  return scanFiles([...a,...b],false,a.length);
+};
 el('cancelScan').onclick=()=>{discardArchives();el('scanStatus').textContent='Scan stopped. Partial results cleared.'};
 el('forget').onclick=()=>{discardArchives();loadExample(false)};
 el('sample').onclick=async()=>{
@@ -246,17 +296,22 @@ el('sample').onclick=async()=>{
   loadExample(false);
   el('scanStatus').textContent='Preparing synthetic archives…';
   const files=samples.map((ini,i)=>{
-    const bytes=new TextEncoder().encode(ini);
+    function entry(path,value){
+    const bytes=new TextEncoder().encode(value);
     const h=new Uint8Array(512);
     const put=(pos,s)=>h.set(new TextEncoder().encode(s),pos);
-    put(0,'var/opt/remoteui/configuration/CarPlay/carplay25.ini');
+    put(0,path);
     put(100,'0000644');put(108,'0000000');put(116,'0000000');
     put(124,bytes.length.toString(8).padStart(11,'0'));put(136,'00000000000');
     put(148,'        ');put(156,'0');put(257,'ustar');put(263,'00');
     put(148,h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ');
-    return new File([h,bytes,new Uint8Array(1536-bytes.length)],i?'sample-B.tar':'sample-A.tar');
+    return [h,bytes,new Uint8Array(512-bytes.length)];
+    }
+    return new File([...entry('var/opt/remoteui/configuration/CarPlay/carplay25.ini',ini),
+      ...entry('opt/remoteui/bin/RemoteUI','fixture-'+i),
+      ...entry('opt/remoteui/lib/libconn_carplay.so','same fixture'),new Uint8Array(1024)],i?'sample-B.tar':'sample-A.tar');
   });
-  await scanFiles(files,true);
+  await scanFiles(files,true,1);
 };
 loadExample(true);
 </script>
