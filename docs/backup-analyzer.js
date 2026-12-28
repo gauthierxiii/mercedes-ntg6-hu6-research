@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: MIT
+// Read-only archive inventory. No filesystem extraction, symlink following or binary export.
+const BackupAnalyzer = (() => {
+  'use strict';
+  const MiB = 1048576, limit = 8 * 1024 * MiB;
+  const targets = new Map([
+    ['carplay25.ini', 'CarPlay settings'], ['aap.ini', 'Android Auto settings'],
+    ['aap39.ini', 'Android Auto settings'], ['remoteui', 'Renderer'],
+    ['libconn_carplay.so', 'CarPlay library']
+  ]);
+  const check = (ok, message = 'Incomplete or invalid archive.') => {
+    if (!ok) throw new Error(message);
+  };
+  const decode = b => new TextDecoder().decode(b);
+  function identify(raw) {
+    const path = raw.replaceAll('\\', '/').replace(/^(\.\/)+/, '');
+    if (/^\/|^[A-Za-z]:|[\x00-\x1f\x7f]|[\u202a-\u202e]/.test(path) ||
+        path.split('/').includes('..') || path.length > 1024) return;
+    const name = path.split('/').pop().toLowerCase();
+    if (targets.has(name)) return {path, name, role:targets.get(name)};
+  }
+  function text(bytes) {
+    const encoding = bytes[0]===255 && bytes[1]===254 ? 'utf-16le' :
+                     bytes[0]===254 && bytes[1]===255 ? 'utf-16be' : 'utf-8';
+    const value = new TextDecoder(encoding, {fatal:true}).decode(bytes);
+    check(!value.includes('\0'));
+    return value;
+  }
+  function streamReader(stream, signal, max) {
+    const reader = stream.getReader();
+    let chunk = new Uint8Array(), offset = 0, consumed = 0;
+    async function read(count, keep = true) {
+      check(count >= 0 && consumed + count <= max, 'Decompressed size limit exceeded.');
+      const result = keep ? new Uint8Array(count) : null;
+      let done = 0;
+      while (done < count) {
+        signal.throwIfAborted();
+        if (offset === chunk.length) {
+          const part = await reader.read();
+          check(!part.done);
+          chunk = part.value;
+          offset = 0;
+        }
+        const take = Math.min(chunk.length-offset, count-done);
+        if (keep) result.set(chunk.subarray(offset, offset+take), done);
+        done += take;
+        offset += take;
+      }
+      consumed += count;
+      return result;
+    }
+    async function finish(zeros) {
+      for (;;) {
+        signal.throwIfAborted();
+        const tail = chunk.subarray(offset);
+        consumed += tail.length;
+        check(consumed <= max && (!tail.length || (zeros && !tail.some(Boolean))),
+              'Unexpected data after archive end.');
+        const part = await reader.read();
+        if (part.done) return;
+        chunk = part.value;
+        offset = 0;
+      }
+    }
+    return {read, finish, close:()=>reader.cancel().catch(()=>{})};
+  }
+  const inflate = (file, type) => file.stream().pipeThrough(new DecompressionStream(type));
+  async function scan(file, signal = new AbortController().signal, progress = ()=>{}) {
+    const found = [];
+    let entries = 0, retained = 0, skipped = 0;
+    function tick() {
+      signal.throwIfAborted();
+      check(++entries <= 250000, 'More than 250,000 entries.');
+      if (entries % 500 === 0) progress(entries);
+    }
+    async function collect(raw, size, regular, getBytes) {
+      const match = identify(raw);
+      if (!match) return;
+      check(found.length < 200, 'Too many matching entries.');
+      const row = {...match, size, status:regular ? 'Listed' : 'Link or special entry'};
+      if (regular && row.name.endsWith('.ini')) {
+        if (size === 0 || size > MiB || retained+size > 4*MiB) row.status='Empty or over size limit';
+        else {
+          const bytes = await getBytes();
+          retained += size;
+          try { row.text=text(bytes); row.status='Ready'; }
+          catch { row.status='Unsupported text encoding'; }
+        }
+      }
+      found.push(row);
+    }
+    check(file.size > 0 && file.size <= limit, 'Choose a nonempty archive up to 8 GiB.');
+    const slice = async (start, length) => {
+      check(start >= 0 && length >= 0 && start+length <= file.size);
+      return new Uint8Array(await file.slice(start, start+length).arrayBuffer());
+    };
+    const magic = await slice(0, 4);
+    if (magic[0]===80 && magic[1]===75) {
+      // Only read the directory and selected INI bodies. Reject split and ZIP64 archives.
+      const tail = await slice(Math.max(0,file.size-65557),Math.min(file.size,65557));
+      const end = new DataView(tail.buffer);
+      let i=tail.length-22;
+      while (i>=0 && (end.getUint32(i,true)!==0x06054b50 || i+22+end.getUint16(i+20,true)!==tail.length)) i--;
+      check(i>=0);
+      const n=end.getUint16(i+10,true), length=end.getUint32(i+12,true), start=end.getUint32(i+16,true);
+      check(!end.getUint32(i+4,true) && n===end.getUint16(i+8,true) && n<65535 &&
+            length<=32*MiB && start+length===file.size-tail.length+i, 'Unsupported ZIP layout, ZIP64 or split archive.');
+      const data=await slice(start,length), view=new DataView(data.buffer);
+      let pos=0;
+      for(let j=0;j<n;j++){
+        tick();
+        const u16=k=>view.getUint16(pos+k,true),u32=k=>view.getUint32(pos+k,true);
+        check(pos+46<=length && u32(0)===0x02014b50);
+        const flags=u16(8), method=u16(10), crc=u32(16), packed=u32(20), size=u32(24);
+        const nameLen=u16(28), off=u32(42), kind=(u32(38)>>>28), next=pos+46+nameLen+u16(30)+u16(32);
+        check(next<=length && !u16(34) && Math.max(size,packed,off)<0xffffffff,'Invalid or ZIP64 entry.');
+        const path=decode(data.subarray(pos+46,pos+46+nameLen));
+        if(!path.endsWith('/')) await collect(path,size,kind===0||kind===8,async()=>{
+          check(!(flags&1) && (method===0||method===8) && packed<=2*MiB,'Encrypted or unsupported ZIP settings entry.');
+          const h=new DataView((await slice(off,30)).buffer);
+          check(h.getUint32(0,true)===0x04034b50 && h.getUint16(8,true)===method && !(h.getUint16(6,true)&1));
+          const len=h.getUint16(26,true), from=off+30+len+h.getUint16(28,true);
+          check(from+packed<=start && decode(await slice(off+30,len))===path);
+          const part=file.slice(from,from+packed);
+          const r=streamReader(method===0?part.stream():inflate(part,'deflate-raw'),signal,size);
+          try {
+            const bytes=await r.read(size);
+            await r.finish(false);
+            let sum=-1;
+            for(const byte of bytes){
+              sum^=byte;
+              for(let k=0;k<8;k++)sum=(sum>>>1)^((sum&1)?0xedb88320:0);
+            }
+            check((~sum>>>0)===crc,'ZIP settings checksum mismatch.');
+            return bytes;
+          } finally { await r.close(); }
+        });
+        pos=next;
+      }
+      check(pos===length);
+    } else {
+      const gzip=magic[0]===31 && magic[1]===139;
+      const r=streamReader(gzip?inflate(file,'gzip'):file.stream(),signal,limit);
+      let longName='';
+      try {
+        for(;;){
+          const h=await r.read(512);
+          if(!h.some(Boolean)){
+            check(!(await r.read(512)).some(Boolean));
+            await r.finish(true);
+            break;
+          }
+          tick();
+          const field=(i,n)=>decode(h.subarray(i,i+n)).split('\0')[0];
+          const oct=(i,n)=>{const s=field(i,n).trim();check(/^[0-7]+$/.test(s),'Unsupported TAR number or header.');return parseInt(s,8)};
+          check(h.reduce((a,v,i)=>a+(i>=148&&i<156?32:v),0)===oct(148,8),'Invalid TAR header checksum.');
+          const size=oct(124,12), type=field(156,1);
+          const prefix=field(257,6)==='ustar'?field(345,155):'';
+          const path=longName || (prefix?prefix+'/':'')+field(0,100);
+          longName='';
+          let consumed=false;
+          if(type==='L'||type==='x'||type==='g'){
+            check(size<=MiB,'Oversized TAR metadata.');
+            const data=decode(await r.read(size));consumed=true;
+            if(type==='L')longName=data.split('\0')[0];
+            else {
+              check(!/\d+ (?:size|GNU\.sparse\.[^=]+)=/.test(data),'Unsupported TAR extension.');
+              if(type==='x')longName=data.match(/(?:^|\n)\d+ path=([^\n]*)/)?.[1]||'';
+            }
+          } else if(type!=='5'){
+            if(type==='S')throw Error('Sparse TAR entries are unsupported.');
+            if(type && !['0','1','2'].includes(type)) skipped++;
+            await collect(path,size,!type||type==='0',async()=>{consumed=true;return r.read(size)});
+          }
+          await r.read((consumed?0:size)+(512-size%512)%512,false);
+        }
+      } finally { await r.close(); }
+    }
+    return {found,entries,skipped};
+  }
+  return {scan};
+})();
+if (typeof module !== 'undefined') module.exports = BackupAnalyzer;
