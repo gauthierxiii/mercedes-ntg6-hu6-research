@@ -842,6 +842,7 @@ def page_index(lang):
         stats_html += (f'<div class="stat anim" style="--d:{0.5+i*0.08:.2f}s"><span class="sym" aria-hidden="true">{sym}</span>'
                        f'<span class="val" data-count="{c}" data-suffix="{suf}" data-decimals="{dec}" data-i="{i}">{c}{suf}</span>'
                        f'<span class="lbl">{t(lang,lbl)}</span></div>')
+    explorer = '    <a class="cta ghost" style="--d:0.46s" href="/mercedes-ntg6-hu6-research/configuration-explorer.html">Configuration Explorer</a>\n' if lang == "en" else ""
     b = f"""<div class="page">
 {header(lang,'index','index')}
 
@@ -857,7 +858,7 @@ def page_index(lang):
   <div class="cta-row">
     <a class="cta" style="--d:0.4s" href="{href(lang,'how')}">{t(lang,'cta_how')}</a>
     <a class="cta ghost" style="--d:0.44s" href="{href(lang,'wireless')}">{HOME_WIRELESS_CTA[lang]}</a>
-    <a class="cta ghost" style="--d:0.48s" href="{href(lang,'status')}">{t(lang,'cta_status')}</a>
+{explorer}    <a class="cta ghost" style="--d:0.48s" href="{href(lang,'status')}">{t(lang,'cta_status')}</a>
     <a class="cta ghost" style="--d:0.52s" href="{href(lang,'plain')}#tasks">{t(lang,'cta_tasks')}</a>
     <a class="cta ghost" style="--d:0.56s" href="{REPO}">{t(lang,'cta_github')}</a>
   </div>
@@ -1254,6 +1255,7 @@ for lang in LANGS:
     rows.append(sm_url(absurl(lang,"sec"),"sec",None,"0.7"))
     rows.append(sm_url(absurl(lang,"status"),"status",None,"0.7"))
     rows.append(sm_url(absurl(lang,"wireless"),"wireless",None,"0.8"))
+rows.append(f"  <url><loc>{BASE}/configuration-explorer.html</loc></url>")
 sm=('<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     +"\n".join(rows)+"\n</urlset>\n")
