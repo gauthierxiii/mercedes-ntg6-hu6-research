@@ -4,6 +4,8 @@ Can Apple CarPlay and Android Auto use the full width of the factory NTG6 displa
 
 **Project website:** <https://time4cs.github.io/mercedes-ntg6-hu6-research/>
 
+[Open NTG6 Configuration Explorer](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html) to compare numeric INI display settings locally. Review the Markdown export before sharing. The included example uses synthetic data.
+
 **Status — open question.** No standard coding procedure or compatible HU6 build has been verified here. Contributor reports describe separate Windows applications. None establishes which changes are necessary on a vehicle.
 
 ## Mercedes-Benz model index for MBUX NTG6 / HU6

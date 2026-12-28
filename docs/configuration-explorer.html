@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare numeric CarPlay and Android Auto display settings locally and export a redacted Markdown summary for NTG6 research."><title>NTG6 Configuration Explorer</title>
+<style>
+[hidden]{display:none!important}.area{font-size:clamp(10px,2vw,16px)}.panel{max-height:360px}.area{overflow:hidden}
+*{box-sizing:border-box}body{margin:0;background:#0d1924;color:#edf6fa;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;padding:32px 24px;margin:auto}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:1px solid #345060}b,small{color:#74dfc9}small{font-size:13px;letter-spacing:1px}h1{font-size:clamp(28px,5vw,46px);margin:28px 0 0;letter-spacing:-.04em}p{color:#b4cad8;margin:6px 0 18px}h2{font-size:19px;margin:0}section{border:1px solid #334956;background:#142533;padding:21px;border-radius:16px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.grid section{margin:0}button,select,input{font:inherit;background:#20394b;color:inherit;padding:9px 13px;border:1px solid #496376;border-radius:8px;max-width:100%}button,select,input[type=file]{cursor:pointer}button:hover{border-color:#7ce6ce}button.primary{color:#0a2b2c;background:#80e3ce;font-weight:650}button:disabled{opacity:.45}input[type=number]{width:100px}input[type=file]{width:100%;margin:12px 0}textarea{width:100%;font:14px/1.6 monospace;color:#e3ecf2;background:#091621;border:1px solid #345164;padding:12px;resize:vertical;border-radius:8px}table{width:100%;font-size:14px;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #344a59;padding:10px 6px;overflow-wrap:anywhere}th{color:#aec8d7}tr[data-change=yes]{color:#87efd7}label{font-size:14px}#state{color:#ffd58b}figure{margin:12px 0 0}.panel{position:relative;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#0d1822 0 5px,#1c303f 5px 7px);border:1px solid #648397;aspect-ratio:8/3;overflow:hidden}.area{display:grid;place-items:center;background:#166457;color:#e9fff7;border:1px solid #79e1ca;font-weight:600;white-space:nowrap}figcaption{font-size:14px;margin-top:8px}#err{color:#ffb09f}summary{cursor:pointer;color:#88e6d4}details{margin:16px 0}footer{font-size:13px;color:#a8c0ce} @media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:18px 12px}section{padding:14px}}
+</style></head><body>
+<main>
+<header><a style="color:#74dfc9" href="index.html">← NTG6 / HU6 research</a><small>LOCAL PROCESSING &nbsp; / &nbsp; V0.2</small></header>
+<h1>NTG6 Configuration Explorer</h1>
+<p>Compare two INI files and estimate how much of the panel the image covers. Files stay in your browser. The tool does not upload them.</p>
+<div class="bar"><label>Platform <select id="platform"><option>Apple CarPlay</option><option>Android Auto</option></select></label>
+<div><button id="demo">Synthetic example</button> <button id="reset">Clear</button></div></div>
+<p id="state" aria-live="polite"></p><p id="skip"></p>
+<div class="grid">
+<section><h2><b>A</b> &nbsp; Reference</h2><input aria-label="File A" type="file" id="fa" accept=".ini,.txt"><textarea autocomplete="off" autocorrect="off" autocapitalize="off" id="a" aria-label="INI text A" rows="7" spellcheck="false" placeholder="Paste the reference configuration"></textarea></section>
+<section><h2><b>B</b> &nbsp; Comparison</h2><input aria-label="File B" type="file" id="fb" accept=".ini,.txt"><textarea autocomplete="off" autocorrect="off" autocapitalize="off" id="b" aria-label="INI text B" rows="7" spellcheck="false" placeholder="Paste the second configuration"></textarea></section></div>
+<p role="alert" id="err"></p>
+<section><div class="bar"><h2>Estimated coverage</h2><div><label>Panel <input type="number" id="pw" value="1920" min="1" max="8192"></label> × <input aria-label="Panel height" type="number" id="ph" min="1" max="8192" value="720"></div></div>
+<p>Choose a width and height pair from each file. The preview assumes a centered image at 1:1 scale. Hatching marks the remaining area.</p>
+<div class="grid"><div><select id="sa" aria-label="Dimensions A"></select><figure><div class="panel"><div class="area"></div></div><figcaption></figcaption></figure></div>
+<div><select id="sb" aria-label="Dimensions B"></select><figure><div class="panel"><div class="area"></div></div><figcaption></figcaption></figure></div></div>
+</section>
+<section><div class="bar"><h2 id="summary">Differences</h2><label><input id="only" type="checkbox" checked> Changes only</label></div>
+<div style="overflow:auto"><table><thead><tr><th>Section / key</th><th>A</th><th>B</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>What does the report include?</summary><p>The report includes numeric dimensions, density and pixel aspect ratio. It replaces section names with numbers and excludes filenames, comments, unknown keys and free text. Review it before sharing. Inputs must be UTF-8 or UTF-16 with a byte order mark for UTF-16, up to 1 MiB per file. Resolve repeated display keys in the same section before comparing.</p></details>
+<button id="export" class="primary">Download Markdown report</button>
+</section><footer>Independent, read-only tool. No vehicle connection. INI values alone cannot verify the negotiated resolution or fullscreen activation. <a style="color:#74dfc9" href="https://github.com/time4cs/mercedes-ntg6-hu6-research">Source on GitHub</a></footer></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const pairs=['display','screen','video','resolution','viewport','destination',''];
+const allowed=new Set(['density','actualdensity','pixelaspectratio',...pairs.flatMap(p=>[p+'width',p+'height'])]);
+const samples=['[Projection]\ndisplayWidth=1280\ndisplayHeight=708\npixelAspectRatio=1','[Projection]\ndisplayWidth=1920\ndisplayHeight=720\npixelAspectRatio=1'];
+let report='',demo=true;
+function parse(text){
+ const map=new Map();let section='',ignored=0;
+ if(text.length>1048576||text.includes('\0'))throw Error('File too large or unsupported encoding.');
+ for(const raw of text.split(/\r?\n/)){
+ const line=raw.trim(); if(!line||/^[#;]/.test(line))continue;
+ const heading=line.match(/^\[([^\]]+)\]\s*(?:[;#].*)?$/);
+ if(heading){section=heading[1].trim().toLowerCase();continue}
+ const m=line.match(/^([\w.]+)\s*=\s*(.*?)\s*(?:[;#].*)?$/);
+ if(!m||!allowed.has(m[1].toLowerCase())){ignored++;continue}
+ const k=m[1].toLowerCase(),id=section+'\0'+k;
+ if(map.has(id))throw Error('Duplicate display key in one section. Check '+k+'.');
+ if(!/^\d{1,5}(?:\.\d{1,6})?$/.test(m[2])||+m[2]<=0||+m[2]>16384||(/width|height/.test(k)&&!Number.isInteger(+m[2])))throw Error('Unsupported numeric value for '+k+'.');
+ map.set(id,+m[2]);if(map.size>500)throw Error('Too many display fields.');
+ }
+ return {map,ignored};
+}
+function options(map,select){
+ const prev=select.value;select.replaceChildren();const list=[];
+ for(const [id,w] of map){
+ const [section,k]=id.split('\0');if(!k.endsWith('width'))continue;
+ const h=map.get(id.slice(0,-5)+'height');if(!h)continue;
+ list.push({id,w,h});select.add(new Option((section||'General')+' · '+k+' / '+w+' × '+h,id));
+ }
+ if(!list.length)select.add(new Option('No matching dimensions',''));
+ if(list.length>1)select.add(new Option('Choose dimensions',''),0);
+ select.value=list.some(x=>x.id===prev)?prev:list.length===1?list[0].id:'';
+ return list.find(x=>x.id===select.value);
+}
+function refresh(){
+ report='';el('export').disabled=true;el('rows').replaceChildren();el('err').textContent='';
+ el('summary').textContent='Differences';el('skip').textContent='';
+ document.querySelectorAll('.area').forEach(x=>x.hidden=true);
+ document.querySelectorAll('figcaption').forEach(x=>x.textContent='');
+ el('state').textContent=demo?'Synthetic example · These values are illustrative. No HU6 backup was used.':'Local comparison · Check that both files come from the same system.';
+ try{
+ const inputs=['a','b'].map(id=>parse(el(id).value));
+ if(inputs.some(i=>i.ignored))el('skip').textContent='Unrecognized lines skipped (A / B) '+inputs.map(i=>i.ignored).join(' / ')+'. Review the source files for additional fields.';
+ const [a,b]=inputs.map(i=>i.map),pw=+el('pw').value,ph=+el('ph').value;
+ if(![pw,ph].every(n=>Number.isInteger(n)&&n>0&&n<=8192))throw Error('Panel dimensions must be whole numbers from 1 to 8192.');
+ const sections=new Map(),lines=[];let changes=0;
+ for(const id of new Set([...a.keys(),...b.keys()])){
+ const [sec,key]=id.split('\0');if(!sections.has(sec))sections.set(sec,sections.size+1);
+ const x=a.get(id),y=b.get(id),diff=x!==y;
+ lines.push('| S'+sections.get(sec)+' | '+key+' | '+(x??'—')+' | '+(y??'—')+' |');
+ if(diff)changes++;if(!diff&&el('only').checked)continue;
+ const row=el('rows').insertRow();row.dataset.change=diff?'yes':'no';
+ for(const item of [(sec||'General')+' / '+key,x??'—',y??'—',x===undefined?'Added':y===undefined?'Removed':diff?'Changed':'Same'])row.insertCell().textContent=item;
+ }
+ const views=inputs.map(({map},i)=>{
+ const v=options(map,el(i?'sb':'sa')),fig=document.querySelectorAll('figure')[i],box=fig.querySelector('.area'),caption=fig.querySelector('figcaption');
+ box.parentElement.style.aspectRatio=pw+'/'+ph;
+ if(!v||v.w>pw||v.h>ph){caption.textContent=v?'Exceeds panel size at 1:1 scale.':'No preview available.';return 'Unknown or outside panel'}
+ box.hidden=false;box.style.width=v.w/pw*100+'%';box.style.height=v.h/ph*100+'%';box.textContent=v.w+' × '+v.h;
+ const area=(100*v.w*v.h/(pw*ph)).toFixed(1)+'%';const width=(100*v.w/pw).toFixed(1)+'%',height=(100*v.h/ph).toFixed(1)+'%';caption.textContent='Width '+width+' · Height '+height+' · Area '+area;
+ return 'S'+sections.get(v.id.split('\0')[0])+' '+v.w+' x '+v.h+' px, width '+width+', height '+height+', area '+area;
+ });
+ el('summary').textContent=changes+' changes across '+lines.length+' fields';
+ if(!a.size||!b.size){el('err').textContent='Load two configurations with recognized numeric display keys.';return}
+ report=['# NTG6 display comparison',demo?'SYNTHETIC EXAMPLE':'Unverified local comparison',el('platform').value,'Panel assumption '+pw+' x '+ph,'A — '+views[0],'B — '+views[1],'','| Section | Key | A | B |','|---|---|---:|---:|',...lines,'','Changed fields: '+changes+'. Skipped lines A/B: '+inputs.map(i=>i.ignored).join('/')+'.','Section names withheld. Only allowlisted numeric fields included. No proof of negotiated resolution, hardware state or firmware changes.'].join('\n');
+ el('export').disabled=false;
+ }catch(e){el('err').textContent=e.message;el('sa').replaceChildren();el('sb').replaceChildren()}
+}
+const errors={a:'',b:''};
+function update(){refresh();if(errors.a||errors.b){el('err').textContent=errors.a||errors.b;el('export').disabled=true}}
+for(const id of ['a','b']){
+ el(id).oninput=()=>{if(demo)el(id==='a'?'b':'a').value='';demo=false;errors[id]='';el('f'+id).value='';update()};
+ el('f'+id).onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(demo){el('a').value=el('b').value='';demo=false}
+ el(id).value='';errors[id]='Reading file…';update();
+ try{if(file.size>1048576)throw Error();
+ const bytes=new Uint8Array(await file.arrayBuffer());if(e.target.files[0]!==file)return;
+ const enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
+ el(id).value=new TextDecoder(enc,{fatal:true}).decode(bytes);errors[id]='';
+ }catch{errors[id]='File '+id.toUpperCase()+' could not be read. Check the size and encoding.'}update()};
+}
+for(const id of ['platform','pw','ph','sa','sb','only'])el(id).oninput=update;
+function loadExample(on){demo=on;['a','b'].forEach((id,i)=>{el(id).value=on?samples[i]:'';el('f'+id).value='';errors[id]=''});el('pw').value=1920;el('ph').value=720;update()}
+el('demo').onclick=()=>loadExample(true);el('reset').onclick=()=>loadExample(false);
+el('export').onclick=()=>{if(!report)return;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([report],{type:'text/markdown'}));link.download='ntg6-comparison.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
+loadExample(true);
+</script></body></html>
