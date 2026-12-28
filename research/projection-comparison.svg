@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="688" viewBox="0 0 1080 688" role="img" aria-labelledby="title desc">
+<title id="title">Does a wider map show more?</title>
+<desc id="desc">Synthetic map. A sidebar reserves one third of the panel. A true wider view adds two blue edge markers. Cropping removes the top and bottom triangles. Stretching turns the central circle into an oval.</desc>
+<defs>
+<clipPath id="frame"><rect width="480" height="180" rx="8"/></clipPath>
+<g id="scene">
+<rect x="-240" y="-90" width="480" height="180" fill="#d9e7e2"/>
+<path d="M-240 -65L-154 -8L-84 -12L-14 40L80 34L186 90" fill="none" stroke="#90cbd5" stroke-width="23"/>
+<path d="M-198 -90V90M-110 -90V90M-60 -90V90M60 -90V90M110 -90V90M198 -90V90M-240 -45H240M-240 45H240" stroke="white" stroke-width="6"/>
+<path d="M-240 15L-105 -22L0 0L103 -14L240 3" fill="none" stroke="#376959" stroke-width="7"/>
+<circle r="23" fill="#fff" stroke="#132e43" stroke-width="5"/>
+<path d="M-6 7L0 -10L6 7L0 4Z" fill="#163952"/>
+<path d="M0 -84l10 15h-20Z M0 84l10 -15h-20Z" fill="#b94312"/>
+<g fill="#183f55"><circle cx="-60" cy="-45" r="6"/><circle cx="60" cy="45" r="6"/></g>
+<g fill="#1265bd"><rect x="-222" y="-9" width="18" height="18"/><rect x="204" y="-9" width="18" height="18"/></g>
+</g></defs>
+<rect width="1080" height="688" fill="#102536"/>
+<g font-family="Arial, sans-serif" fill="#f3f8f6">
+<text x="40" y="46" font-size="29" font-weight="bold">Does a wider map show more?</text>
+<text x="1038" y="43" text-anchor="end" fill="#7bdcca" font-size="15">SYNTHETIC EXAMPLE</text>
+<g transform="translate(40 108)"><text y="-15" font-size="21" font-weight="bold">A   Factory sidebar</text><g clip-path="url(#frame)"><use href="#scene" transform="translate(160 90)"/><rect x="320" width="160" height="180" fill="#355266"/><text x="400" y="96" text-anchor="middle" font-size="17">Sidebar</text></g><text y="210" font-size="17" fill="#c6dadf">Reference view • two triangles, no blue squares</text></g>
+<g transform="translate(560 108)"><text y="-15" font-size="21" font-weight="bold">B   Wider field of view</text><g clip-path="url(#frame)"><use href="#scene" transform="translate(240 90)"/></g><text y="210" font-size="17" fill="#c6dadf">Blue squares appear • vertical extent is unchanged</text></g>
+<g transform="translate(40 402)"><text y="-15" font-size="21" font-weight="bold">C   Zoom and crop</text><g clip-path="url(#frame)"><use href="#scene" transform="translate(240 90) scale(1.5)"/></g><text y="210" font-size="17" fill="#c6dadf">Both triangles disappear • circle stays round</text></g>
+<g transform="translate(560 402)"><text y="-15" font-size="21" font-weight="bold">D   Horizontal stretch</text><g clip-path="url(#frame)"><use href="#scene" transform="translate(240 90) scale(1.5 1)"/></g><text y="210" font-size="17" fill="#c6dadf">Same landmarks • circle becomes an oval</text></g>
+</g></svg>

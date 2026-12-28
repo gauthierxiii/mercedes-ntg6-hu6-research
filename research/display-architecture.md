@@ -15,3 +15,9 @@ Suppose a map occupies 960 of 1280 active horizontal pixels. Coverage is 75%. If
 The reported 1280 and 1920 values are candidates for comparison. Neither establishes the native panel resolution. Record unknown dimensions explicitly and keep CarPlay and Android Auto results separate.
 
 See [the reported configuration fields](fullscreen-coding.md).
+
+## Compare matched observations
+
+![Synthetic example with a sidebar, a wider field with additional blue markers, a cropped view missing triangles and a stretched circle.](projection-comparison.svg)
+
+See the [paired measurement report](paired-projection.md) for the landmark method, synthetic inputs and limits.
