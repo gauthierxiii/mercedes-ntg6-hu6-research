@@ -82,3 +82,30 @@ class ArchiveTests(unittest.TestCase):
     def test_large_ini(self):
         entry = scan(zipped(zipfile.ZIP_DEFLATED, b'x' * 1048577))['found'][0]
         self.assertNotIn('text', entry)
+
+    def test_hash_uncompressed_components(self):
+        import hashlib
+        for data in (tar(), tar('w:gz'), zipped(zipfile.ZIP_DEFLATED)):
+            rows = scan(data)['found']
+            self.assertEqual(rows[1]['hash'], hashlib.sha256(b'dummy').hexdigest())
+            self.assertEqual(rows[0]['hash'], hashlib.sha256(INI).hexdigest())
+            self.assertNotIn('dummy', str(rows))
+            if len(rows) == 4:
+                self.assertNotIn('hash', rows[3])
+
+    def test_comparison(self):
+        subprocess.run(['node', '-e', """
+const {compare}=require('./site/assets/backup-analyzer.js');
+const assert=require('node:assert/strict');
+const x={name:'remoteui',hash:'a',size:10}, y={...x,hash:'b'};
+const result=(a,b)=>compare(a,b).find(r=>r.name==='RemoteUI').result;
+assert.equal(result([x],[x]),'Identical');
+assert.equal(result([x],[y]),'Changed');
+assert.equal(result([x],[]),'Unknown');
+assert.equal(result([x,x],[y]),'Unknown');
+assert.equal(result([x],[{...x,hash:undefined}]),'Unknown');
+"""], cwd=ROOT, check=True)
+
+    def test_invalid_binary_crc(self):
+        data = zipped(zipfile.ZIP_STORED)
+        self.assertIn('error', scan(data.replace(b'dummy', b'dumMy')))
