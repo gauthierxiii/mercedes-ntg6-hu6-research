@@ -22,3 +22,7 @@ focus styles); interior pages add `docs/style.css` for their content components.
 `docs/main.js` drives the animated background, count-up stats, mobile menu and
 language menu. Header, hero and closing markup come from the shared `header()`,
 `inner_top()` and `page_end()` helpers; screen-reader labels are in `A11Y`.
+
+## Paired map measurements
+
+See [the worked example](../research/paired-projection.md). Run `python3 -m unittest discover -s tests` from the repository root to check the viewport and paired-view calculations.
