@@ -1,0 +1,63 @@
+"""Validate the static Pages artifact before publishing."""
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+root = Path(__file__).resolve().parents[1]
+site = root / "_site"
+base = "https://time4cs.github.io/mercedes-ntg6-hu6-research/"
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
+        for attr in ("href", "src"):
+            if attrs.get(attr):
+                self.links.append((tag, attrs[attr]))
+
+
+pages = {p.relative_to(site).as_posix(): Page(p) for p in site.rglob("*.html")}
+urls = {e.text for e in ElementTree.parse(site / "sitemap.xml").iterfind(".//{*}loc")}
+assert len(pages) >= 421 and urls == {base + name for name in pages}, "Sitemap mismatch"
+seen = set()
+queue = ["index.html"]
+while queue:
+    name = queue.pop()
+    if name in seen:
+        continue
+    seen.add(name)
+    for tag, link in pages[name].links:
+        url = urljoin(base + name, link)
+        if not url.startswith(base):
+            continue
+        parts = urlsplit(url[len(base):])
+        dest = parts.path or "index.html"
+        if dest.endswith("/"):
+            dest += "index.html"
+        assert (site / dest).is_file(), (name, link)
+        if dest in pages:
+            if parts.fragment:
+                assert parts.fragment in pages[dest].ids, (name, link)
+            if tag == "a":
+                queue.append(dest)
+assert seen == pages.keys(), pages.keys() - seen
+assert "backup" in pages["configuration-explorer.html"].ids
+files = list(site.rglob("llms.txt"))
+assert len(files) >= 15
+for path in files:
+    source = root / "docs" / path.relative_to(site)
+    assert path.stat().st_size and path.read_bytes() == source.read_bytes(), source
+    suffix = "" if path.parent == site else "." + path.parent.name
+    json.loads((site / f"status{suffix}.json").read_text())
+print(f"Verified {len(pages)} pages and {len(files)} language inventories.")

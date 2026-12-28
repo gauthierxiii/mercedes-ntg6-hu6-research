@@ -1,0 +1,262 @@
+<style>
+.explorer {color-scheme:dark;line-height:1.55;overflow-wrap:anywhere}
+.explorer section {margin:20px 0;min-width:0;scroll-margin-top:110px}
+.explorer .bar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.explorer .bar>* {min-width:0;max-width:100%}
+.explorer h2 {margin:0;font-size:clamp(20px,3vw,26px)}
+.explorer p,.explorer details {margin:12px 0;color:#c5ccdd}
+.explorer a,.explorer summary,.explorer small,#scanStatus,.result code,tr[data-change=yes] {color:#8ce4d5}
+.explorer summary {cursor:pointer}
+.explorer article {border-top:1px solid var(--panel-brd);margin-top:16px;padding-top:12px}
+#inventory {max-height:430px;overflow:auto}
+#archives {width:min(100%,520px)}
+.explorer .compare-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.compare-grid>* {min-width:0}
+.compare-grid section {margin:0}
+.explorer :is(button:not(.cta),input,select,textarea) {
+  font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.06);
+  border:1px solid var(--panel-brd);padding:10px 14px;border-radius:12px;max-width:100%;margin:5px 0
+}
+.explorer :is(button,select,input[type=file]) {cursor:pointer}
+.explorer button:not(.cta) {border-radius:24px}
+.explorer button:hover {border-color:#8ce4d5}
+.explorer button:disabled {opacity:.45}
+.explorer input[type=number] {width:100px}
+.explorer input[type=file],.explorer textarea {width:100%}
+.explorer textarea {resize:vertical;font:14px/1.6 monospace;background:#080b13}
+.explorer option {background:#121420}
+.explorer table {width:100%;text-align:left;font-size:14px;border-collapse:collapse}
+.explorer :is(td,th) {padding:10px 6px;border-bottom:1px solid var(--panel-brd)}
+.explorer figure {margin:12px 0}
+.explorer .panel {max-height:360px;aspect-ratio:8/3}
+.explorer .area {display:grid;place-items:center;overflow:hidden;background:#166457;border:1px solid #79e1ca;white-space:nowrap;font-size:clamp(10px,2vw,16px)}
+.explorer [hidden] {display:none!important}
+#state {color:#ffd58b}
+#err {color:#ffb09f}
+@media(max-width:740px){.explorer .compare-grid{grid-template-columns:1fr}}
+</style>
+<div class="explorer">
+<section class="glass pad" id="backup" aria-labelledby="archive-title">
+<div class="bar"><h2 id="archive-title">Backup Analyzer <small>v0.3</small></h2><button id="sample">Try sample archives</button></div>
+<p>Select existing backups you are authorized to inspect. Backups can contain private data. Never post an entire archive. Choose multiple parts together. This tool looks for <code>carplay25.ini</code>, <code>aap.ini</code>, <code>aap39.ini</code>, <code>RemoteUI</code> and <code>libconn_carplay.so</code>.</p>
+<div class="bar"><input id="archives" type="file" multiple accept=".tar,.tgz,.tar.gz,.zip" aria-label="Select TAR, TGZ or ZIP archives"><button id="cancelScan" hidden>Stop</button><button id="forget">Clear all</button></div>
+<div id="scanStatus" role="status">No archives selected. You can also paste INI text below.</div>
+<div id="inventory"></div>
+<details><summary>Which backup parts should I check?</summary>
+<p>Look in the RemoteUI component archive for the renderer. The runtime CarPlay file may be in a separate filesystem archive covering <code>/var</code>. A directory name alone does not establish that the file was captured. A link entry does not contain its target.</p>
+<p>Supported formats include standard TAR, gzip-compressed TAR and single-volume ZIP (stored or deflated settings). No nested archives, encrypted settings or ZIP64. Up to 12 files, 8 GiB per archive and 8 GiB of streamed TAR data per file. Each INI must fit in 1 MiB. Only matching INI text is retained for comparison. Nothing is unpacked to disk. Paths stay in this page and are omitted from the report.</p>
+</details>
+<a href="https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/13">Share a reviewed HU6 API 081 comparison on GitHub ↗</a>
+</section>
+<div class="bar"><label>Platform <select id="platform"><option>Apple CarPlay</option><option>Android Auto</option></select></label>
+<div><button id="demo">Synthetic example</button> <button id="reset">Clear</button></div></div>
+<p id="state" aria-live="polite"></p><p id="skip"></p>
+<div class="compare-grid">
+<section class="glass pad"><h2><b>A</b> &nbsp; Reference</h2><div style="overflow-wrap:anywhere;color:#80e3ce" id="sourcea"></div><input aria-label="File A" type="file" id="fa" accept=".ini,.txt"><textarea autocomplete="off" autocorrect="off" autocapitalize="off" id="a" aria-label="INI text A" rows="7" spellcheck="false" placeholder="Paste the reference configuration"></textarea></section>
+<section class="glass pad"><h2><b>B</b> &nbsp; Comparison</h2><div style="overflow-wrap:anywhere;color:#80e3ce" id="sourceb"></div><input aria-label="File B" type="file" id="fb" accept=".ini,.txt"><textarea autocomplete="off" autocorrect="off" autocapitalize="off" id="b" aria-label="INI text B" rows="7" spellcheck="false" placeholder="Paste the second configuration"></textarea></section></div>
+<p role="alert" id="err"></p>
+<section class="glass pad"><div class="bar"><h2>Estimated coverage</h2><div><label>Panel <input type="number" id="pw" value="1920" min="1" max="8192"></label> × <input aria-label="Panel height" type="number" id="ph" min="1" max="8192" value="720"></div></div>
+<p>Choose a width and height pair from each file. The preview assumes a centered image at 1:1 scale. Hatching marks the remaining area.</p>
+<div class="compare-grid"><div><select id="sa" aria-label="Dimensions A"></select><figure><div class="panel"><div class="area"></div></div><figcaption></figcaption></figure></div>
+<div><select id="sb" aria-label="Dimensions B"></select><figure><div class="panel"><div class="area"></div></div><figcaption></figcaption></figure></div></div>
+</section>
+<section class="glass pad"><div class="bar"><h2 id="summary">Differences</h2><label><input id="only" type="checkbox" checked> Changes only</label></div>
+<div style="overflow:auto"><table><thead><tr><th>Section / key</th><th>A</th><th>B</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>What does the report include?</summary><p>The report includes numeric dimensions, density and pixel aspect ratio. It replaces section names with numbers and excludes filenames, comments, unknown keys and free text. Review it before sharing. Inputs must be UTF-8 or UTF-16 with a byte order mark for UTF-16, up to 1 MiB per file. Resolve repeated display keys in the same section before comparing.</p></details>
+<button id="export" class="cta">Download Markdown report</button>
+</section><p class="sub">Independent, read-only tool. No vehicle connection. INI values alone cannot verify the negotiated resolution or fullscreen activation. <a style="color:#74dfc9" href="https://github.com/time4cs/mercedes-ntg6-hu6-research">Source on GitHub</a></p>
+</div>
+<script src="backup-analyzer.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const pairs=['display','screen','video','resolution','viewport','destination',''];
+const allowed=new Set(['density','actualdensity','pixelaspectratio',...pairs.flatMap(p=>[p+'width',p+'height'])]);
+const samples=['[Projection]\ndisplayWidth=1280\ndisplayHeight=708\npixelAspectRatio=1','[Projection]\ndisplayWidth=1920\ndisplayHeight=720\npixelAspectRatio=1'];
+let report='',demo=true;
+function parse(text){
+ const map=new Map();let section='',ignored=0;
+ if(text.length>1048576||text.includes('\0'))throw Error('File too large or unsupported encoding.');
+ for(const raw of text.split(/\r?\n/)){
+ const line=raw.trim(); if(!line||/^[#;]/.test(line))continue;
+ const heading=line.match(/^\[([^\]]+)\]\s*(?:[;#].*)?$/);
+ if(heading){section=heading[1].trim().toLowerCase();continue}
+ const m=line.match(/^([\w.]+)\s*=\s*(.*?)\s*(?:[;#].*)?$/);
+ if(!m||!allowed.has(m[1].toLowerCase())){ignored++;continue}
+ const k=m[1].toLowerCase(),id=section+'\0'+k;
+ if(map.has(id))throw Error('Duplicate display key in one section. Check '+k+'.');
+ if(!/^\d{1,5}(?:\.\d{1,6})?$/.test(m[2])||+m[2]<=0||+m[2]>16384||(/width|height/.test(k)&&!Number.isInteger(+m[2])))throw Error('Unsupported numeric value for '+k+'.');
+ map.set(id,+m[2]);if(map.size>500)throw Error('Too many display fields.');
+ }
+ return {map,ignored};
+}
+function options(map,select){
+ const prev=select.value;select.replaceChildren();const list=[];
+ for(const [id,w] of map){
+ const [section,k]=id.split('\0');if(!k.endsWith('width'))continue;
+ const h=map.get(id.slice(0,-5)+'height');if(!h)continue;
+ list.push({id,w,h});select.add(new Option((section||'General')+' · '+k+' / '+w+' × '+h,id));
+ }
+ if(!list.length)select.add(new Option('No matching dimensions',''));
+ if(list.length>1)select.add(new Option('Choose dimensions',''),0);
+ select.value=list.some(x=>x.id===prev)?prev:list.length===1?list[0].id:'';
+ return list.find(x=>x.id===select.value);
+}
+function refresh(){
+ report='';el('export').disabled=true;el('rows').replaceChildren();el('err').textContent='';
+ el('summary').textContent='Differences';el('skip').textContent='';
+ document.querySelectorAll('.area').forEach(x=>x.hidden=true);
+ document.querySelectorAll('figcaption').forEach(x=>x.textContent='');
+ el('state').textContent=(demo||sampleMode)?'Synthetic example · These values are illustrative. No HU6 backup was used.':'Local comparison · Check that both files come from the same system.';
+ try{
+ const inputs=['a','b'].map(id=>parse(el(id).value));
+ if(inputs.some(i=>i.ignored))el('skip').textContent='Unrecognized lines skipped (A / B) '+inputs.map(i=>i.ignored).join(' / ')+'. Review the source files for additional fields.';
+ const [a,b]=inputs.map(i=>i.map),pw=+el('pw').value,ph=+el('ph').value;
+ if(![pw,ph].every(n=>Number.isInteger(n)&&n>0&&n<=8192))throw Error('Panel dimensions must be whole numbers from 1 to 8192.');
+ const sections=new Map(),lines=[];let changes=0;
+ for(const id of new Set([...a.keys(),...b.keys()])){
+ const [sec,key]=id.split('\0');if(!sections.has(sec))sections.set(sec,sections.size+1);
+ const x=a.get(id),y=b.get(id),diff=x!==y;
+ lines.push('| S'+sections.get(sec)+' | '+key+' | '+(x??'—')+' | '+(y??'—')+' |');
+ if(diff)changes++;if(!diff&&el('only').checked)continue;
+ const row=el('rows').insertRow();row.dataset.change=diff?'yes':'no';
+ for(const item of [(sec||'General')+' / '+key,x??'—',y??'—',x===undefined?'Added':y===undefined?'Removed':diff?'Changed':'Same'])row.insertCell().textContent=item;
+ }
+ const views=inputs.map(({map},i)=>{
+ const v=options(map,el(i?'sb':'sa')),fig=document.querySelectorAll('figure')[i],box=fig.querySelector('.area'),caption=fig.querySelector('figcaption');
+ box.parentElement.style.aspectRatio=pw+'/'+ph;
+ if(!v||v.w>pw||v.h>ph){caption.textContent=v?'Exceeds panel size at 1:1 scale.':'No preview available.';return 'Unknown or outside panel'}
+ box.hidden=false;box.style.width=v.w/pw*100+'%';box.style.height=v.h/ph*100+'%';box.textContent=v.w+' × '+v.h;
+ const area=(100*v.w*v.h/(pw*ph)).toFixed(1)+'%';const width=(100*v.w/pw).toFixed(1)+'%',height=(100*v.h/ph).toFixed(1)+'%';caption.textContent='Width '+width+' · Height '+height+' · Area '+area;
+ return 'S'+sections.get(v.id.split('\0')[0])+' '+v.w+' x '+v.h+' px, width '+width+', height '+height+', area '+area;
+ });
+ el('summary').textContent=changes+' changes across '+lines.length+' fields';
+ if(!a.size||!b.size){el('err').textContent='Load two configurations with recognized numeric display keys.';return}
+ report=['# NTG6 display comparison',(demo||sampleMode)?'SYNTHETIC EXAMPLE':'Unverified local comparison',el('platform').value,'Panel assumption '+pw+' x '+ph,'A — '+views[0],'B — '+views[1],'','| Section | Key | A | B |','|---|---|---:|---:|',...lines,'','Changed fields: '+changes+'. Skipped lines A/B: '+inputs.map(i=>i.ignored).join('/')+'.','Section names withheld. Only allowlisted numeric fields included. No proof of negotiated resolution, hardware state or firmware changes.'].join('\n');
+ el('export').disabled=false;
+ }catch(e){el('err').textContent=e.message;el('sa').replaceChildren();el('sb').replaceChildren()}
+}
+const errors={a:'',b:''};
+function update(){refresh();
+ const mismatch=Object.values(archiveSource).some(name=>name && (name==='carplay25.ini')!==(el('platform').value==='Apple CarPlay'));
+ if(mismatch || (archiveSource.a&&archiveSource.b&&archiveSource.a!==archiveSource.b)){
+   el('err').textContent='Check the platform and choose matching INI names before exporting.';
+   el('export').disabled=true;
+ }
+ if(errors.a||errors.b){el('err').textContent=errors.a||errors.b;el('export').disabled=true}}
+for(const id of ['a','b']){
+ el(id).oninput=()=>{el('source'+id).textContent='';archiveSource[id]='';if(demo||sampleMode){const other=id==='a'?'b':'a';el(other).value='';el('source'+other).textContent='';archiveSource[other]=''}demo=false;sampleMode=false;errors[id]='';el('f'+id).value='';update()};
+ el('f'+id).onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ el('source'+id).textContent='';archiveSource[id]='';if(demo||sampleMode){el('sourcea').textContent=el('sourceb').textContent='';archiveSource.a=archiveSource.b='';sampleMode=false;el('a').value=el('b').value='';demo=false}
+ el(id).value='';errors[id]='Reading file…';update();
+ try{if(file.size>1048576)throw Error();
+ const bytes=new Uint8Array(await file.arrayBuffer());if(e.target.files[0]!==file)return;
+ const enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
+ el(id).value=new TextDecoder(enc,{fatal:true}).decode(bytes);errors[id]='';
+ }catch{errors[id]='File '+id.toUpperCase()+' could not be read. Check the size and encoding.'}update()};
+}
+for(const id of ['platform','pw','ph','sa','sb','only'])el(id).oninput=update;
+function loadExample(on){el('sourcea').textContent=el('sourceb').textContent='';sampleMode=false;archiveSource.a=archiveSource.b='';demo=on;['a','b'].forEach((id,i)=>{el(id).value=on?samples[i]:'';el('f'+id).value='';errors[id]=''});el('pw').value=1920;el('ph').value=720;update()}
+el('demo').onclick=()=>loadExample(true);el('reset').onclick=()=>{discardArchives();loadExample(false)};
+el('export').onclick=()=>{if(!report)return;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([report],{type:'text/markdown'}));link.download='ntg6-comparison.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
+let job=null, sampleMode=false;
+const archiveSource={a:'',b:''};
+function discardArchives(){
+  if(job)job.abort();
+  job=null;
+  el('archives').value='';
+  el('inventory').replaceChildren();
+  el('cancelScan').hidden=true;
+  el('scanStatus').textContent='No archives selected.';
+}
+function openEntry(id,item,sample,filename){
+  if(demo || sampleMode!==sample)loadExample(false);
+  demo=false;
+  sampleMode=sample;
+  el('f'+id).value='';
+  el(id).value=item.text;
+  errors[id]='';
+  archiveSource[id]=item.name;
+  el('source'+id).textContent=filename+' · '+item.path;
+  el('platform').value=item.name==='carplay25.ini'?'Apple CarPlay':'Android Auto';
+  update();
+}
+async function scanFiles(files,sample=false){
+  if(job)job.abort();
+  const controller=new AbortController();
+  job=controller;
+  const root=el('inventory'), status=el('scanStatus');
+  root.replaceChildren();
+  el('cancelScan').hidden=false;
+  let count=0,failed=0;
+  if(!files.length||files.length>12){
+    status.textContent='Select 1 to 12 archives.';
+    el('cancelScan').hidden=true;
+    return;
+  }
+  for(const [index,file] of files.entries()){
+    const label='Archive '+(index+1)+' of '+files.length;
+    status.textContent=label+' · Scanning locally…';
+    const group=document.createElement('article');
+    const heading=document.createElement('h3');
+    heading.textContent=(sample?'Synthetic · ':'')+file.name;
+    group.append(heading);root.append(group);
+    const note=document.createElement('p');group.append(note);
+    try{
+      const data=await BackupAnalyzer.scan(file,controller.signal,n=>{
+        if(job===controller)status.textContent=label+' · '+n+' entries checked';
+      });
+      if(job!==controller)return;
+      count+=data.found.length;
+      note.textContent=data.entries+' headers checked · '+data.found.length+' matching entries'+
+        (data.skipped?' · '+data.skipped+' special entries skipped':'');
+      for(const row of data.found){
+        const line=document.createElement('div');line.className='bar result';
+        const info=document.createElement('div'), path=document.createElement('code');
+        path.textContent=row.path;
+        info.append(path,document.createElement('br'),row.role+' · '+row.size.toLocaleString('en-US')+' bytes · '+row.status);
+        line.append(info);
+        if(row.text!==undefined){
+          const actions=document.createElement('div');
+          for(const id of ['a','b']){
+            const button=document.createElement('button');button.textContent='Load '+id.toUpperCase();
+            button.onclick=()=>openEntry(id,row,sample,file.name);actions.append(button);
+          }
+          line.append(actions);
+        }
+        group.append(line);
+      }
+    }catch(error){
+      if(job!==controller)return;
+      failed++;note.textContent='Scan incomplete. '+error.message;
+    }
+  }
+  if(job!==controller)return;
+  status.textContent=(sample?'Synthetic example · ':'')+count+' matches across '+files.length+' archives. '+
+    (failed?failed+' incomplete. ':'')+(count?'Use Load A and Load B for matching INI files.':'No target names found in completed scans.');
+  el('cancelScan').hidden=true;
+  job=null;
+}
+el('archives').onchange=e=>{if(e.target.files.length){if(demo||sampleMode)loadExample(false);scanFiles(Array.from(e.target.files))}};
+el('cancelScan').onclick=()=>{discardArchives();el('scanStatus').textContent='Scan stopped. Partial results cleared.'};
+el('forget').onclick=()=>{discardArchives();loadExample(false)};
+el('sample').onclick=async()=>{
+  discardArchives();
+  loadExample(false);
+  el('scanStatus').textContent='Preparing synthetic archives…';
+  const files=samples.map((ini,i)=>{
+    const bytes=new TextEncoder().encode(ini);
+    const h=new Uint8Array(512);
+    const put=(pos,s)=>h.set(new TextEncoder().encode(s),pos);
+    put(0,'var/opt/remoteui/configuration/CarPlay/carplay25.ini');
+    put(100,'0000644');put(108,'0000000');put(116,'0000000');
+    put(124,bytes.length.toString(8).padStart(11,'0'));put(136,'00000000000');
+    put(148,'        ');put(156,'0');put(257,'ustar');put(263,'00');
+    put(148,h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ');
+    return new File([h,bytes,new Uint8Array(1536-bytes.length)],i?'sample-B.tar':'sample-A.tar');
+  });
+  await scanFiles(files,true);
+};
+loadExample(true);
+</script>

@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 NAME = 'var/opt/remoteui/configuration/CarPlay/carplay25.ini'
 INI = b'[Projection]\ndisplayWidth=1280\ndisplayHeight=708\n'
 JS = """
-const {scan}=require('./docs/backup-analyzer.js');
+const {scan}=require('./site/assets/backup-analyzer.js');
 const input=new Blob([require('fs').readFileSync(process.argv[1])]);
 scan(input).then(data=>console.log(JSON.stringify(data))).catch(e=>console.log(JSON.stringify({error:e.message})));
 """

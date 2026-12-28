@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Multilingual Liquid-Glass + cinematic site generator for mercedes-ntg6-hu6-research."""
-import os, json, html, datetime
+import os, json, html, datetime, shutil
+from pathlib import Path
 
 BASE = "https://time4cs.github.io/mercedes-ntg6-hu6-research"
 ROOT = "/mercedes-ntg6-hu6-research/"
 REPO = "https://github.com/time4cs/mercedes-ntg6-hu6-research"
-OUT  = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs"))
+PROJECT = Path(__file__).resolve().parents[1]
+OUT = PROJECT / "_site"
+shutil.copytree(PROJECT / "site" / "assets", OUT, dirs_exist_ok=True)
 TODAY = datetime.date.today().isoformat()
 FORM = REPO + "/issues/new?template=measurement-report.yml"
 
@@ -560,6 +563,7 @@ MLABEL = {m[0]:m[5] for m in MODELS}
 def root_for(lang):
     return ROOT + ("" if lang=="en" else lang+"/")
 def href(lang, kind, slug=None):
+    if kind=="explorer": return ROOT+"configuration-explorer.html"
     if kind=="index":  return root_for(lang)+"index.html"
     if kind=="aa":     return root_for(lang)+"android-auto-fullscreen.html"
     if kind=="cp":     return root_for(lang)+"carplay-fullscreen.html"
@@ -1212,6 +1216,22 @@ def page_wireless(lang):
 {page_end()}"""
     return [head(lang,title,desc,kw,canonical,"wireless",jsonld=jl), b]
 
+def page_explorer():
+    with open(PROJECT / "site/templates/explorer.template.html", encoding="utf-8") as source:
+        style, content = source.read().split("</style>", 1)
+    desc = "Inspect backup archives and compare CarPlay or Android Auto display settings locally in your browser."
+    top = head("en", "NTG6 Configuration Explorer · Backup Analyzer", desc,
+               "NTG6, HU6, CarPlay, Android Auto", absurl("en","explorer"), "explorer")
+    policy = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+    top = top.replace("<head>", "<head>\n"+policy).replace("</head>", style+"</style>\n</head>")
+    hero = inner_top("en","","explorer",None,"Configuration Explorer",[APPLE,ANDROID],
+                     "Local processing · v0.3","Configuration Explorer",f'<p class="lede">{desc}</p>')
+    page = "\n".join([top, hero.replace("\n  \n", "\n"), content, "</main>", footer("en"), page_end()])
+    for asset in ("home.css", "style.css", "main.js"):
+        page = page.replace(ROOT+asset, asset)
+    return [page]
+
+write("configuration-explorer.html", page_explorer())
 for lang in LANGS:
     write(root_rel(lang,"index.html"), page_index(lang))
     write(root_rel(lang,"android-auto-fullscreen.html"), page_aa(lang))
@@ -1326,5 +1346,5 @@ for L in LANGS:
     with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(doc)
 
-n_pages = len(LANGS)*(9+len(MODELS))
+n_pages = len(LANGS)*(9+len(MODELS)) + 1
 print("WROTE %d languages, %d pages total, sitemap %d urls" % (len(LANGS), n_pages, len(rows)))

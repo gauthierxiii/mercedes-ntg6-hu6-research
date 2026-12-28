@@ -10,10 +10,12 @@
 
 ## Scope
 
-The page runs locally in the browser. It lists matching names and sizes, reads selected types of INI into memory, and never executes or writes archive contents to disk. The browser streams through TAR entries, including binary regions. Binary matches are inventory only. To run offline, save both `docs/configuration-explorer.html` and `docs/backup-analyzer.js` in the same folder and open the HTML file.
+The page runs locally in the browser. It lists matching names and sizes, reads selected types of INI into memory, and never executes or writes archive contents to disk. The browser streams through TAR entries, including binary regions. Binary matches are inventory only. To run offline, save `configuration-explorer.html`, `backup-analyzer.js`, `home.css`, `style.css` and `main.js` from `_site/` in the same folder and open the HTML file.
 
 The parser accepts regular TAR, TAR.GZ/TGZ and single-volume ZIP with stored or deflated INI entries. It skips nested archives, ignores unsafe paths, and does not follow links. It checks TAR header checksums and CRCs of loaded ZIP settings. It cannot certify integrity of the entire backup or prove which files the vehicle uses. Unsupported formats include sparse TAR, ZIP64 and encrypted settings. A failed scan is inconclusive.
 
 Limits per file include 8 GiB input, 8 GiB streamed TAR, 250,000 TAR headers, 32 MiB ZIP directory, 200 matches, 1 MiB per INI and 4 MiB total retained INI bytes. The browser accepts at most 12 archives per selection. Never upload an entire backup. Use **Clear all** to reset the page.
 
 Run `python3 -m unittest discover -s tests` with Python 3 and Node.js 22+ for offline regression tests. Archive fixtures are synthetic and generated at test time.
+
+Edit `site/templates/explorer.template.html` and run `python3 tools/gen_i18n.py` to rebuild the English page with the shared site navigation and theme.

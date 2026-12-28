@@ -1,6 +1,6 @@
 # Site generator
 
-The `/docs` GitHub Pages site is generated from these scripts.
+GitHub Actions builds the site in `_site/` and deploys only this artifact on main. Pull requests run the tests and site checks without deploying. The 15 tracked `docs/**/llms.txt` snapshots must match the generated files. When editing their content, copy the updated snapshots from `_site/` to the corresponding paths under `docs/`.
 
 - `gen_i18n.py` — builds every page for all languages (homepage, Android Auto
   / CarPlay keyword pages, plain-language page, per-model pages, how-it-works,
@@ -12,14 +12,17 @@ The `/docs` GitHub Pages site is generated from these scripts.
 - `plain_pack.py` — plain-language page, task list, measured data point and credits
   in all languages.
 
+- `site/templates/explorer.template.html` — English-only Configuration Explorer and Backup Analyzer content. The generator adds the shared site frame. Keep the static analyzer script in `site/assets/backup-analyzer.js`.
+
 Regenerate:
 
     python3 tools/gen_i18n.py
+    python3 tools/check_pages.py
 
-Output goes to the `docs/` folder of the same checkout. Every page loads
-`docs/home.css` (shared cinematic theme: backdrop, pill header, menus, buttons,
-focus styles); interior pages add `docs/style.css` for their content components.
-`docs/main.js` drives the animated background, count-up stats, mobile menu and
+Output goes to the `_site/` folder of the same checkout. Every page loads
+`site/assets/home.css` (shared cinematic theme: backdrop, pill header, menus, buttons,
+focus styles); interior pages add `site/assets/style.css` for their content components.
+`site/assets/main.js` drives the animated background, count-up stats, mobile menu and
 language menu. Header, hero and closing markup come from the shared `header()`,
 `inner_top()` and `page_end()` helpers; screen-reader labels are in `A11Y`.
 
