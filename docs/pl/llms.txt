@@ -19,6 +19,7 @@ English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https:
 - Strona główna: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/
 - Android Auto na pełnym ekranie: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/android-auto-fullscreen.html
 - Apple CarPlay na pełnym ekranie: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/carplay-fullscreen.html
+- Bezprzewodowe CarPlay i Android Auto — jak to możliwe: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/wireless.html
 - W prostych słowach, z otwartymi zadaniami: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/in-plain-terms.html
 - Wszystkie objęte modele Mercedes-Benz: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/models.html
 - Opublikowane badania bezpieczeństwa: https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/security-research.html

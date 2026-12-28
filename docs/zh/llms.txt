@@ -19,6 +19,7 @@ English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https:
 - 首页: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/
 - Android Auto 全屏: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/android-auto-fullscreen.html
 - Apple CarPlay 全屏: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/carplay-fullscreen.html
+- 无线 CarPlay 与 Android Auto — 如何成为可能: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/wireless.html
 - 通俗说明与开放任务: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/in-plain-terms.html
 - 所有相关的梅赛德斯-奔驰车型: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/models.html
 - 已发布的安全研究: https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/security-research.html

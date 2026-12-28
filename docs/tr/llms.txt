@@ -19,6 +19,7 @@ English (https://time4cs.github.io/mercedes-ntg6-hu6-research/), Deutsch (https:
 - Ana sayfa: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/
 - Tam ekran Android Auto: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/android-auto-fullscreen.html
 - Tam ekran Apple CarPlay: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/carplay-fullscreen.html
+- Kablosuz CarPlay ve Android Auto — nasıl mümkün: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/wireless.html
 - Sade bir dille, açık görevlerle: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/in-plain-terms.html
 - Kapsamdaki tüm Mercedes-Benz modelleri: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/models.html
 - Yayımlanmış güvenlik araştırması: https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/security-research.html

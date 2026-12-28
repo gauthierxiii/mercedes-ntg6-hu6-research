@@ -12,7 +12,7 @@ FORM = REPO + "/issues/new?template=measurement-report.yml"
 
 LANGS = ["en","de","fr","it","es","ro","ru"]
 LANG_NAME = {"en":"English","de":"Deutsch","fr":"Français","it":"Italiano","es":"Español","ro":"Română","ru":"Русский"}
-TRANSLATED = {"index","aa","cp","model","plain","models","how","status","sec"}   # page kinds that exist per-language
+TRANSLATED = {"index","aa","cp","model","plain","models","how","status","sec","wireless"}   # page kinds that exist per-language
 
 # ---------------------------------------------------------------------------
 # Translations.  English strings are the source; others are human translations.
@@ -567,6 +567,7 @@ def href(lang, kind, slug=None):
     if kind=="sec":    return root_for(lang)+"security-research.html"
     if kind=="how":    return root_for(lang)+"how-it-works.html"
     if kind=="status": return root_for(lang)+"status.html"
+    if kind=="wireless": return root_for(lang)+"wireless.html"
     if kind=="model":  return root_for(lang)+"models/"+slug+".html"
     if kind=="models": return root_for(lang)+"models.html"
 def absurl(lang, kind, slug=None):
@@ -633,7 +634,7 @@ LOGO_SVG = ('<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hi
             '<rect x="6" y="12" width="36" height="24" rx="5" fill="none" stroke="url(#g)" stroke-width="3"/>'
             '<rect x="12" y="17" width="24" height="14" rx="2" fill="url(#g)" opacity="0.9"/></svg>')
 
-NAV_ITEMS = [("index","nav_home"),("plain","nav_plain"),("aa","nav_aa"),("cp","nav_cp"),("models","nav_models"),("how","nav_how"),("status","nav_status")]
+NAV_ITEMS = [("index","nav_home"),("plain","nav_plain"),("aa","nav_aa"),("cp","nav_cp"),("wireless","nav_wireless"),("models","nav_models"),("how","nav_how"),("status","nav_status")]
 
 def lang_links(kind, slug, active_lang):
     inner = ""
@@ -806,6 +807,13 @@ _pages3 = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "pages3_pa
 exec(compile(open(_pages3, encoding="utf-8").read(), _pages3, "exec"), _ns)
 for _l in LANGS:
     S[_l].update(_ns["S_PAGES3"][_l])
+
+# Wireless CarPlay / Android Auto reference page (all languages)
+_ns = {}
+_wl = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "wireless_pack.py")
+exec(compile(open(_wl, encoding="utf-8").read(), _wl, "exec"), _ns)
+for _l in LANGS:
+    S[_l].update(_ns["S_WIRELESS"][_l])
 
 print("translations loaded for:", ", ".join(LANGS))
 
@@ -1156,6 +1164,46 @@ def model_rel(lang, slug):
 def root_rel(lang, f):
     return (("" if lang=="en" else lang+"/")+f)
 
+WL_REFS = [
+  ("https://developer.apple.com/videos/play/wwdc2017/717/", 'wl_ref1_d'),
+  ("https://static.nhtsa.gov/odi/tsbs/2019/MC-10162618-9999.pdf", 'wl_ref2_d'),
+  ("https://static.nhtsa.gov/odi/tsbs/2024/MC-11006547-0001.pdf", 'wl_ref3_d'),
+  ("https://www.macrumors.com/2018/05/04/mercedes-benz-wireless-carplay-mbux/", 'wl_ref4_d'),
+]
+def page_wireless(lang):
+    canonical=absurl(lang,"wireless")
+    title=t(lang,'wl_title'); desc=t(lang,'wl_desc'); kw=t(lang,'wl_kw')
+    reasons=[('wl_r1_h','wl_r1_d'),('wl_r2_h','wl_r2_d'),('wl_r3_h','wl_r3_d'),('wl_r4_h','wl_r4_d')]
+    reasons_html="".join(f'<div class="card"><h3>{t(lang,h)}</h3><p>{t(lang,d)}</p></div>' for h,d in reasons)
+    refs_html="".join(f'<li><a href="{u}" rel="noopener">{html.escape(t(lang,cap))} ↗</a></li>' for u,cap in WL_REFS)
+    jl=[{"@context":"https://schema.org","@type":"TechArticle","headline":title,"url":canonical,"description":desc,"inLanguage":lang,"datePublished":TODAY,
+         "citation":[u for u,_ in WL_REFS]},
+        {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+          {"@type":"ListItem","position":1,"name":t(lang,'nav_home'),"item":absurl(lang,"index")},
+          {"@type":"ListItem","position":2,"name":t(lang,'nav_wireless'),"item":canonical}]}]
+    top = inner_top(lang,'wireless','wireless',None,t(lang,'nav_wireless'),[icon("wifi")],t(lang,'wl_eyebrow'),
+        t(lang,'wl_h1'),
+        f'<p class="lede anim" style="--d:0.28s">{t(lang,"wl_lede")}</p>',
+        f'<p class="lede anim" style="--d:0.4s">{t(lang,"wl_plain_q")} <a href="{href(lang,"how")}">{t(lang,"wl_plain_link")}</a>.</p>')
+    b=f"""{top}
+<section class="glass pad"><h2>{t(lang,'wl_how_h')}</h2><div class="grid c2">
+<div class="card">{ico('handshake')}<h3>{t(lang,'wl_bt_h')}</h3><p>{t(lang,'wl_bt_d')}</p></div>
+<div class="card">{ico('wifi')}<h3>{t(lang,'wl_wifi_h')}</h3><p>{t(lang,'wl_wifi_d')}</p></div>
+</div></section>
+<section class="glass pad"><h2>{t(lang,'wl_why_h')}</h2><p>{t(lang,'wl_why_d')}</p></section>
+<section class="glass pad"><h2>{t(lang,'wl_default_h')}</h2><p class="sub">{t(lang,'wl_default_d')}</p><div class="grid c2">{reasons_html}</div></section>
+<section class="glass pad"><h2>{t(lang,'wl_paths_h')}</h2><div class="grid c2">
+<div class="card">{ico('key')}<h3>{t(lang,'wl_pathA_h')}</h3><p>{t(lang,'wl_pathA_d')}</p></div>
+<div class="card">{ico('plug')}<h3>{t(lang,'wl_pathB_h')}</h3><p>{t(lang,'wl_pathB_d')}</p></div>
+</div></section>
+<section class="note"><strong>{t(lang,'wl_fs_label')}</strong> {t(lang,'wl_fs_d')} <a href="{href(lang,'aa')}">{t(lang,'nav_aa')}</a> · <a href="{href(lang,'how')}">{t(lang,'nav_how')}</a>.</section>
+<section class="glass pad"><h2>{t(lang,'wl_ref_h')}</h2><ul class="clean">{refs_html}</ul></section>
+<section class="note warn"><strong>{t(lang,'wl_exclude_label')}</strong> {t(lang,'wl_exclude_d')}</section>
+</main>
+{footer(lang)}
+{page_end()}"""
+    return [head(lang,title,desc,kw,canonical,"wireless",jsonld=jl), b]
+
 for lang in LANGS:
     write(root_rel(lang,"index.html"), page_index(lang))
     write(root_rel(lang,"android-auto-fullscreen.html"), page_aa(lang))
@@ -1167,6 +1215,7 @@ for lang in LANGS:
     write(root_rel(lang,"how-it-works.html"), page_how(lang))
     write(root_rel(lang,"status.html"), page_status(lang))
     write(root_rel(lang,"security-research.html"), page_security(lang))
+    write(root_rel(lang,"wireless.html"), page_wireless(lang))
     status_fname = "status.json" if lang=="en" else f"status.{lang}.json"
     with open(os.path.join(OUT,status_fname),"w") as f:
         json.dump(status_data(lang),f,ensure_ascii=False,indent=2)
@@ -1197,6 +1246,7 @@ for lang in LANGS:
     rows.append(sm_url(absurl(lang,"how"),"how",None,"0.8"))
     rows.append(sm_url(absurl(lang,"sec"),"sec",None,"0.7"))
     rows.append(sm_url(absurl(lang,"status"),"status",None,"0.7"))
+    rows.append(sm_url(absurl(lang,"wireless"),"wireless",None,"0.8"))
 sm=('<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     +"\n".join(rows)+"\n</urlset>\n")
@@ -1216,6 +1266,17 @@ MODELS_BLOCK = (
 "GLS X167, E-Class W213, E-Class Coupé/Cabriolet C238/A238, CLS C257, AMG GT X290, EQA H243, EQB X243, EQC N293, V-Class/EQV W447, Sprinter W907,\n"
 "T-Class/Citan/EQT W420.")
 
+# short label for the wireless page in the llms.txt page list (sourced from the merged nav + page title)
+WL_LLMS_LABEL = {
+ "en":"Wireless CarPlay & Android Auto — how it's possible","de":"Drahtloses CarPlay & Android Auto — wie es möglich ist",
+ "fr":"CarPlay et Android Auto sans fil — pourquoi c'est possible","it":"CarPlay e Android Auto wireless — come è possibile",
+ "es":"CarPlay y Android Auto inalámbricos — cómo es posible","ro":"CarPlay și Android Auto wireless — cum e posibil",
+ "ru":"Беспроводные CarPlay и Android Auto — как это возможно","nl":"Draadloos CarPlay & Android Auto — hoe het mogelijk is",
+ "pl":"Bezprzewodowe CarPlay i Android Auto — jak to możliwe","pt":"CarPlay e Android Auto sem fios — como é possível",
+ "tr":"Kablosuz CarPlay ve Android Auto — nasıl mümkün","zh":"无线 CarPlay 与 Android Auto — 如何成为可能",
+ "uk":"Бездротові CarPlay та Android Auto — як це можливо","cs":"Bezdrátové CarPlay a Android Auto — jak je to možné",
+ "sv":"Trådlöst CarPlay och Android Auto — hur det är möjligt"}
+
 for L in LANGS:
     T = LLMS[L]
     pref = "" if L == "en" else L + "/"
@@ -1224,6 +1285,7 @@ for L in LANGS:
         f"- {T['p_home']}: {BASE}/{pref}",
         f"- {T['p_aa']}: {BASE}/{pref}android-auto-fullscreen.html",
         f"- {T['p_cp']}: {BASE}/{pref}carplay-fullscreen.html",
+        f"- {WL_LLMS_LABEL[L]}: {BASE}/{pref}wireless.html",
         f"- {T['p_plain']}: {BASE}/{pref}in-plain-terms.html",
         f"- {T['p_models']}: {BASE}/{pref}models.html",
         f"- {T['p_sec']}: {BASE}/{pref}security-research.html",
@@ -1255,5 +1317,5 @@ for L in LANGS:
     with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(doc)
 
-n_pages = len(LANGS)*(8+len(MODELS))
+n_pages = len(LANGS)*(9+len(MODELS))
 print("WROTE %d languages, %d pages total, sitemap %d urls" % (len(LANGS), n_pages, len(rows)))

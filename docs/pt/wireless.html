@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="FOYBXOkR5Zesq8aJIXepiK1oEY_DHPZmYLyRQvc0puc">
+<title>CarPlay e Android Auto sem fios no Mercedes NTG6 / HU6 — como se tornou possível</title>
+<meta name="description" content="Apple CarPlay e Android Auto sem fios no Mercedes-Benz MBUX NTG6 / HU6: como funciona, porque o hardware já o suporta e porque não vinha ativado de origem. Apenas explicação a nível de referência.">
+<meta name="keywords" content="CarPlay sem fios NTG6, Android Auto sem fios MBUX, projeção sem fios HU6, ativação smartphone integration Mercedes">
+<link rel="canonical" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/wireless.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CarPlay e Android Auto sem fios no Mercedes NTG6 / HU6 — como se tornou possível">
+<meta property="og:description" content="Apple CarPlay e Android Auto sem fios no Mercedes-Benz MBUX NTG6 / HU6: como funciona, porque o hardware já o suporta e porque não vinha ativado de origem. Apenas explicação a nível de referência.">
+<meta property="og:url" content="https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/wireless.html">
+<meta property="og:site_name" content="Mercedes NTG6 / HU6 Fullscreen Research">
+<meta property="og:locale" content="pt">
+<meta property="og:image" content="https://time4cs.github.io/mercedes-ntg6-hu6-research/og.png">
+<meta property="og:image:secure_url" content="https://time4cs.github.io/mercedes-ntg6-hu6-research/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Full-screen CarPlay and Android Auto on Mercedes-Benz MBUX NTG6 / HU6 — open research">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CarPlay e Android Auto sem fios no Mercedes NTG6 / HU6 — como se tornou possível">
+<meta name="twitter:description" content="Apple CarPlay e Android Auto sem fios no Mercedes-Benz MBUX NTG6 / HU6: como funciona, porque o hardware já o suporta e porque não vinha ativado de origem. Apenas explicação a nível de referência.">
+<meta name="twitter:image" content="https://time4cs.github.io/mercedes-ntg6-hu6-research/og.png">
+<meta name="twitter:image:alt" content="Full-screen CarPlay and Android Auto on Mercedes-Benz MBUX NTG6 / HU6 — open research">
+<link rel="alternate" hreflang="en" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/wireless.html">
+<link rel="alternate" hreflang="de" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/de/wireless.html">
+<link rel="alternate" hreflang="fr" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/fr/wireless.html">
+<link rel="alternate" hreflang="it" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/it/wireless.html">
+<link rel="alternate" hreflang="es" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/es/wireless.html">
+<link rel="alternate" hreflang="ro" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/ro/wireless.html">
+<link rel="alternate" hreflang="ru" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/ru/wireless.html">
+<link rel="alternate" hreflang="nl" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/nl/wireless.html">
+<link rel="alternate" hreflang="pl" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/pl/wireless.html">
+<link rel="alternate" hreflang="pt" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/wireless.html">
+<link rel="alternate" hreflang="tr" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/tr/wireless.html">
+<link rel="alternate" hreflang="zh" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/zh/wireless.html">
+<link rel="alternate" hreflang="uk" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/uk/wireless.html">
+<link rel="alternate" hreflang="cs" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/cs/wireless.html">
+<link rel="alternate" hreflang="sv" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/sv/wireless.html">
+<link rel="alternate" hreflang="x-default" href="https://time4cs.github.io/mercedes-ntg6-hu6-research/wireless.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="/mercedes-ntg6-hu6-research/home.css">
+<link rel="stylesheet" href="/mercedes-ntg6-hu6-research/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CarPlay e Android Auto sem fios no Mercedes NTG6 / HU6 — como se tornou possível", "url": "https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/wireless.html", "description": "Apple CarPlay e Android Auto sem fios no Mercedes-Benz MBUX NTG6 / HU6: como funciona, porque o hardware já o suporta e porque não vinha ativado de origem. Apenas explicação a nível de referência.", "inLanguage": "pt", "datePublished": "2026-12-28", "citation": ["https://developer.apple.com/videos/play/wwdc2017/717/", "https://static.nhtsa.gov/odi/tsbs/2019/MC-10162618-9999.pdf", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11006547-0001.pdf", "https://www.macrumors.com/2018/05/04/mercedes-benz-wireless-carplay-mbux/"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/index.html"}, {"@type": "ListItem", "position": 2, "name": "Sem fios", "item": "https://time4cs.github.io/mercedes-ntg6-hu6-research/pt/wireless.html"}]}</script>
+</head>
+<body class="inner">
+<a class="skip" href="#main">Saltar para o conteúdo principal</a>
+<div class="bg" aria-hidden="true"><canvas id="bgfx"></canvas><div class="glow"></div><div class="grid"></div><div class="scrim"></div></div>
+<div class="topbar"><header class="hdr">
+  <a class="logo" href="/mercedes-ntg6-hu6-research/pt/index.html" aria-label="NTG6 / HU6 – Início"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ea2ff"/><stop offset="0.5" stop-color="#a98bff"/><stop offset="1" stop-color="#10b6c9"/></linearGradient></defs><rect x="6" y="12" width="36" height="24" rx="5" fill="none" stroke="url(#g)" stroke-width="3"/><rect x="12" y="17" width="24" height="14" rx="2" fill="url(#g)" opacity="0.9"/></svg></a>
+  <nav class="navpill" aria-label="Navegação principal"><a href="/mercedes-ntg6-hu6-research/pt/index.html">Início</a><a href="/mercedes-ntg6-hu6-research/pt/in-plain-terms.html">Em palavras simples</a><a href="/mercedes-ntg6-hu6-research/pt/android-auto-fullscreen.html">Android Auto</a><a href="/mercedes-ntg6-hu6-research/pt/carplay-fullscreen.html">CarPlay</a><a class="active" aria-current="page" href="/mercedes-ntg6-hu6-research/pt/wireless.html">Sem fios</a><a href="/mercedes-ntg6-hu6-research/pt/models.html">Modelos</a><a href="/mercedes-ntg6-hu6-research/pt/how-it-works.html">Como funciona</a><a href="/mercedes-ntg6-hu6-research/pt/status.html">Estado</a></nav>
+  <div class="lang">
+    <button type="button" class="signin" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma: PT – Português">PT&nbsp;<span aria-hidden="true">▾</span></button>
+    <div class="lang-menu" id="langMenu" role="menu" aria-label="Idioma"><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/wireless.html" hreflang="en" lang="en">English</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/de/wireless.html" hreflang="de" lang="de">Deutsch</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/fr/wireless.html" hreflang="fr" lang="fr">Français</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/it/wireless.html" hreflang="it" lang="it">Italiano</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/es/wireless.html" hreflang="es" lang="es">Español</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/ro/wireless.html" hreflang="ro" lang="ro">Română</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/ru/wireless.html" hreflang="ru" lang="ru">Русский</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/nl/wireless.html" hreflang="nl" lang="nl">Nederlands</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/pl/wireless.html" hreflang="pl" lang="pl">Polski</a><a class="active" aria-current="page" role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/pt/wireless.html" hreflang="pt" lang="pt">Português</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/tr/wireless.html" hreflang="tr" lang="tr">Türkçe</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/zh/wireless.html" hreflang="zh" lang="zh">中文</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/uk/wireless.html" hreflang="uk" lang="uk">Українська</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/cs/wireless.html" hreflang="cs" lang="cs">Čeština</a><a role="menuitem" tabindex="-1" href="/mercedes-ntg6-hu6-research/sv/wireless.html" hreflang="sv" lang="sv">Svenska</a></div>
+  </div>
+  <a class="signin desktop" href="https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/new?template=measurement-report.yml">Contribuir</a>
+  <div class="menu">
+    <button type="button" class="burger" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navMenu"><span></span><span></span></button>
+    <nav class="nav-menu" id="navMenu" aria-label="Navegação principal"><a href="/mercedes-ntg6-hu6-research/pt/index.html">Início</a><a href="/mercedes-ntg6-hu6-research/pt/in-plain-terms.html">Em palavras simples</a><a href="/mercedes-ntg6-hu6-research/pt/android-auto-fullscreen.html">Android Auto</a><a href="/mercedes-ntg6-hu6-research/pt/carplay-fullscreen.html">CarPlay</a><a class="active" aria-current="page" href="/mercedes-ntg6-hu6-research/pt/wireless.html">Sem fios</a><a href="/mercedes-ntg6-hu6-research/pt/models.html">Modelos</a><a href="/mercedes-ntg6-hu6-research/pt/how-it-works.html">Como funciona</a><a href="/mercedes-ntg6-hu6-research/pt/status.html">Estado</a><a class="contribute" href="https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/new?template=measurement-report.yml">Contribuir</a></nav>
+  </div>
+</header></div>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="crumb" aria-label="Caminho de navegação"><a href="/mercedes-ntg6-hu6-research/pt/index.html">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">Sem fios</span></nav>
+<section class="phero">
+  <div class="trust anim" style="--d:0.05s"><span class="av"><i class="fa-solid fa-wifi" aria-hidden="true"></i></span><span class="trust-pill">Referência • Funcionalidade oficial Mercedes</span></div>
+  <h1 class="anim" style="--d:0.12s">CarPlay e Android Auto sem fios, e porque agora funciona no NTG6</h1>
+  <p class="lede anim" style="--d:0.28s">Em muitos carros NTG6, a projeção do telefone começou por ser apenas com cabo — mas as mesmas unidades conseguem correr Apple CarPlay e Android Auto sem fios. Não é um milagre de hardware: o rádio já lá estava, e o sem fios é sobretudo uma questão de software e de ativação.</p>
+  <p class="lede anim" style="--d:0.4s">Quer o lado de ecrã inteiro da história? <a href="/mercedes-ntg6-hu6-research/pt/how-it-works.html">Veja como funciona</a>.</p>
+</section>
+<section class="glass pad"><h2>Como funciona a projeção sem fios</h2><div class="grid c2">
+<div class="card"><span class="ico"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span><h3>O Bluetooth inicia a sessão</h3><p>O Bluetooth faz o primeiro aperto de mão: deteta o telefone, autentica-o e entrega os dados de ligação. É demasiado lento para vídeo, por isso apenas prepara tudo.</p></div>
+<div class="card"><span class="ico"><i class="fa-solid fa-wifi" aria-hidden="true"></i></span><h3>O Wi-Fi transporta tudo</h3><p>A ligação passa depois para Wi-Fi — um ponto de acesso 5 GHz certificado na unidade — que transporta ecrã, áudio e toque. É por isso que a projeção sem fios precisa dos dois rádios a trabalhar em conjunto.</p></div>
+</div></section>
+<section class="glass pad"><h2>Porque é possível no NTG6</h2><p>A unidade NTG6 / HU6 já contém o módulo Wi-Fi e Bluetooth usado para o hotspot do próprio carro e para os serviços ligados. O rádio está fisicamente presente, por isso a projeção sem fios é uma funcionalidade de software sobre hardware que já é capaz. A própria documentação de assistência da Mercedes mostra que a solução oficial para “Smartphone Integration indisponível” é uma atualização de software da unidade seguida de codificação e ativação — não uma troca de hardware. Ou seja, onde o módulo está instalado, ligar o sem fios é uma questão de ativação, não de cablagem.</p></section>
+<section class="glass pad"><h2>A Mercedes podia tê-lo ativado de origem?</h2><p class="sub">Em grande parte, sim — onde o carro tem o módulo de comunicação, o sem fios é algo que se pode ativar. Foi contido por razões de produto e de lançamento, não porque os carros não conseguissem:</p><div class="grid c2"><div class="card"><h3>Opções e pacotes</h3><p>A integração do smartphone era um pacote opcional em alguns anos e mercados, e o sem fios estava ligado a ele ou a software posterior, em vez de ser de série em cada carro.</p></div><div class="card"><h3>Maturidade do software e certificação</h3><p>O ponto de acesso sem fios tem de ser certificado pela Wi-Fi Alliance, e a pilha amadureceu ao longo de várias gerações de software MBUX. Os primeiros carros saíram primeiro com cabo, e atualizações posteriores corrigiram o arranque sem fios.</p></div><div class="card"><h3>Diferenças regionais e legais</h3><p>A disponibilidade de CarPlay e Android Auto, e o suporte sem fios, variavam por mercado — por isso o mesmo modelo podia ser entregue de forma diferente em países diferentes.</p></div><div class="card"><h3>Variantes de hardware</h3><p>Nem todos os níveis de equipamento ou mercados tinham o mesmo módulo de comunicação, e as configurações diferem (por exemplo com ecrã tátil ou sem ele), por isso a funcionalidade não era uniforme em toda a gama.</p></div></div></section>
+<section class="glass pad"><h2>Duas formas de o ativar agora</h2><div class="grid c2">
+<div class="card"><span class="ico"><i class="fa-solid fa-key" aria-hidden="true"></i></span><h3>Via oficial / codificação</h3><p>Levar o software da unidade a uma versão que inclua a pilha sem fios e depois ativar a integração do smartphone. Isto apenas liga uma capacidade que o hardware já tem. É trabalho de concessionário ou especialista; esta página não descreve o procedimento.</p></div>
+<div class="card"><span class="ico"><i class="fa-solid fa-plug" aria-hidden="true"></i></span><h3>Adaptador aftermarket</h3><p>Uma pequena caixa na porta USB fala projeção com cabo com o carro e faz a ponte para o telefone pelo seu próprio Wi-Fi e Bluetooth. O software do carro fica intacto, por isso pode acrescentar o sem fios mesmo a carros que nunca tiveram a funcionalidade de origem.</p></div>
+</div></section>
+<section class="note"><strong>Sem fios não é o mesmo que ecrã inteiro.</strong> Passar a sem fios não altera o tamanho da janela de projeção. Se o CarPlay com cabo não está em ecrã inteiro no seu carro, um adaptador sem fios também não o fará — é uma alteração separada. Ver: <a href="/mercedes-ntg6-hu6-research/pt/android-auto-fullscreen.html">Android Auto</a> · <a href="/mercedes-ntg6-hu6-research/pt/how-it-works.html">Como funciona</a>.</section>
+<section class="glass pad"><h2>Referências</h2><ul class="clean"><li><a href="https://developer.apple.com/videos/play/wwdc2017/717/" rel="noopener">Apple, WWDC 2017 — como o CarPlay sem fios liga (aperto de mão Bluetooth, depois um ponto de acesso Wi-Fi 5 GHz certificado) ↗</a></li><li><a href="https://static.nhtsa.gov/odi/tsbs/2019/MC-10162618-9999.pdf" rel="noopener">Boletim de assistência Mercedes-Benz / Daimler (2019) — Smartphone Integration indisponível: a solução é uma atualização de software mais codificação e ativação ↗</a></li><li><a href="https://static.nhtsa.gov/odi/tsbs/2024/MC-11006547-0001.pdf" rel="noopener">Boletim de assistência Mercedes-Benz (2024) — arranque do CarPlay sem fios corrigido por uma atualização de software da unidade ↗</a></li><li><a href="https://www.macrumors.com/2018/05/04/mercedes-benz-wireless-carplay-mbux/" rel="noopener">MacRumors (2018) — MBUX foi lançado com CarPlay sem fios como funcionalidade projetada ↗</a></li></ul></section>
+<section class="note warn"><strong>O que esta página não inclui.</strong> Sem cadeias de codificação, passos de ativação, nomes de ferramentas ou de fornecedores — aqui explica-se apenas o mecanismo e o histórico, a nível de referência.</section>
+</main>
+<footer><div class="wrap"><div class="glass">
+<div class="foot-grid">
+<div><div class="brand">NTG6 · HU6 Fullscreen</div>
+<p class="sub">Investigação independente de código aberto sobre ecrã inteiro nativo do Apple CarPlay e Android Auto no Mercedes-Benz MBUX NTG6 / HU6. Não afiliada à Mercedes-Benz.</p></div>
+<div>
+<p><a href="/mercedes-ntg6-hu6-research/pt/in-plain-terms.html">Em palavras simples</a></p>
+<p><a href="/mercedes-ntg6-hu6-research/pt/android-auto-fullscreen.html">Android Auto ecrã inteiro</a></p>
+<p><a href="/mercedes-ntg6-hu6-research/pt/carplay-fullscreen.html">Apple CarPlay ecrã inteiro</a></p>
+<p><a href="/mercedes-ntg6-hu6-research/pt/how-it-works.html">Como funciona e ferramentas</a></p>
+<p><a href="/mercedes-ntg6-hu6-research/pt/status.html">Estado em direto</a></p>
+</div>
+<div>
+<p><a href="https://github.com/time4cs/mercedes-ntg6-hu6-research">GitHub</a></p>
+<p><a href="https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/new?template=measurement-report.yml">Reportar uma medição</a></p>
+<p><a href="https://github.com/time4cs/mercedes-ntg6-hu6-research/blob/main/SECURITY.md">Responsible disclosure</a></p>
+</div>
+</div>
+<hr class="sep"><p class="updated">Apenas documentação de nível de referência — sem código de exploração, payloads ou firmware de terceiros. Trabalhe apenas em hardware que lhe pertence. Última atualização 2026-12-28.</p>
+<p class="updated">Obrigado aos colaboradores do Reddit u/cnnn_ · u/radeonorama</p>
+<p class="updated" style="font-size:11px;opacity:.6">Display headline font via <a href="https://www.onlinewebfonts.com" rel="nofollow">Web Fonts</a>.</p>
+</div></div></footer>
+<script src="/mercedes-ntg6-hu6-research/main.js"></script>
+</body></html>
