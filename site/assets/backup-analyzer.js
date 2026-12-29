@@ -12,11 +12,74 @@ const BackupAnalyzer = (() => {
     if (!ok) throw new Error(message);
   };
   const decode = b => new TextDecoder().decode(b);
+  // Only explicit fields from small text manifests. No binary or private log scan.
+  const metadataName = /^(?:os-release|(?:build|firmware|version|release|manifest|metadata|buildinfo|build-info|sw-version|software-version)\.(?:txt|json|prop|ini|properties)|(?:sbom|bom|spdx|cyclonedx)\.json|.+\.(?:spdx|cdx)\.json)$/i;
+  const fields = new Map([
+    ['apilevel','API level'],['ntg6api','API level'],['freshup','FreshUp'],['fup','FreshUp'],
+    ['buildid','Build ID'],['buildnumber','Build ID'],['softwarebuild','Build ID'],
+    ['builddate','Build date'],['manufacturer','Manufacturer'],['vendor','Manufacturer'],
+    ['softwareversion','Software version'],['firmwareversion','Firmware version'],
+    ['hardwarepartnumber','Hardware part number'],['softwarepartnumber','Software part number'],
+    ['region','Region'],['versionid','OS version ID'],['prettyname','OS description']
+  ]);
+  function metadata(source,name) {
+    const rows=[],seen=new Set();
+    function add(label,value,kind='field'){
+      if(typeof value!=='string'&&typeof value!=='number')return;
+      value=String(value).trim();
+      if(!value||value.length>100||/[\x00-\x1f@\\<>\u202a-\u202e]/.test(value)||
+         /\b[A-HJ-NPR-Z0-9]{17}\b/i.test(value))return;
+      const key=JSON.stringify([label,value,kind]);
+      if(seen.has(key))return;
+      check(rows.length<500,'More than 500 metadata rows in one file.');
+      rows.push({label,value,kind});seen.add(key);
+    }
+    function field(key,value){
+      const label=fields.get(key.toLowerCase().replace(/[ ._-]/g,''));
+      if(!label||!['string','number'].includes(typeof value))return;
+      value=String(value).trim();
+      if(label==='API level'){
+        const m=value.match(/^(?:apilevel\/ntg6\/)?(\d{1,3})$/i);
+        if(!m)return;
+        value=m[1].padStart(3,'0');
+      }
+      if(label==='FreshUp'){
+        const m=value.match(/^(?:fresh[ -]?up|fup)?\s*(\d{1,2}(?:\.\d{1,2})?)$/i);
+        if(!m)return;
+        value='FUP'+m[1];
+      }
+      add(label,value);
+    }
+    if(/\.json$/i.test(name)){
+      const data=JSON.parse(source);
+      check(data && typeof data==='object'&&!Array.isArray(data),'Expected a JSON object.');
+      for(const [k,v] of Object.entries(data))field(k,v);
+      const spdx=String(data.spdxVersion||'').startsWith('SPDX-2.');
+      const packages=spdx?data.packages:data.bomFormat==='CycloneDX'?data.components:null;
+      if(Array.isArray(packages))for(const item of packages){
+        if(!item||typeof item.name!=='string'||item.name.length>80)continue;
+        const ver=spdx?item.versionInfo:item.version;
+        const licenses=spdx?[item.licenseDeclared||item.licenseConcluded]:
+          Array.isArray(item.licenses)?item.licenses.map(l=>l?.license?.id||l?.expression):[];
+        const ids=licenses.filter(l=>typeof l==='string'&&l.length<=64);
+        if(/[@\\<>\x00-\x1f\u202a-\u202e]/.test(item.name)||!item.name.trim())continue;
+        add(item.name,[typeof ver==='string'?ver:'Version unknown',ids.join(', ')||'License unknown'].join(' · '),'package');
+      }
+    }else{
+      for(const line of source.split(/\r?\n/)){
+        const pair=line.match(/^\s*([a-zA-Z][\w .-]{0,40})\s*[:=]\s*(.*?)\s*$/);
+        if(pair)field(pair[1],pair[2].replace(/^(['"])(.*)\1$/,'$2'));
+        else if(/^apilevel\/ntg6\/\d{1,3}$/i.test(line.trim()))field('apilevel',line);
+      }
+    }
+    return rows;
+  }
   function identify(raw) {
     const path = raw.replaceAll('\\', '/').replace(/^(\.\/)+/, '');
     if (/^\/|^[A-Za-z]:|[\x00-\x1f\x7f]|[\u202a-\u202e]/.test(path) ||
         path.split('/').includes('..') || path.length > 1024) return;
     const name = path.split('/').pop().toLowerCase();
+    if (metadataName.test(name)) return {path,name,role:"Metadata",manifest:true};
     if (targets.has(name)) return {path, name, role:targets.get(name)};
   }
   function text(bytes) {
@@ -67,6 +130,7 @@ const BackupAnalyzer = (() => {
   const inflate = (file, type) => file.stream().pipeThrough(new DecompressionStream(type));
   async function scan(file, signal = new AbortController().signal, progress = ()=>{}) {
     const found = [];
+    let manifestBytes=0, metadataRows=0;
     let hashed = 0, entries = 0, retained = 0, skipped = 0;
     function tick() {
       signal.throwIfAborted();
@@ -78,7 +142,19 @@ const BackupAnalyzer = (() => {
       if (!match) return;
       check(found.length < 200, 'Too many matching entries.');
       const row = {...match, size, status:regular ? 'Listed' : 'Link or special entry'};
-      if (regular) {
+      if (match.manifest && regular) {
+        if(!size||size>MiB||manifestBytes+size>4*MiB)row.status='Empty or over metadata limit';
+        else {
+          const bytes=await getBytes();
+          manifestBytes+=size;
+          try {
+            row.metadata=metadata(text(bytes),row.name);
+            metadataRows+=row.metadata.length;
+            row.status=row.metadata.length+' recognized rows';
+          } catch {row.status='Unsupported or invalid metadata';}
+          check(metadataRows<=1000,'Too many metadata rows in archive.');
+        }
+      } else if (regular) {
         const ini = row.name.endsWith('.ini');
         if (!size || size > (ini ? 1 : 64)*MiB || hashed+size > 128*MiB)
           row.status='Empty or over size limit';
@@ -105,6 +181,10 @@ const BackupAnalyzer = (() => {
       check(start >= 0 && length >= 0 && start+length <= file.size);
       return new Uint8Array(await file.slice(start, start+length).arrayBuffer());
     };
+    if(file.name && metadataName.test(file.name)){
+      await collect(file.name,file.size,true,()=>slice(0,file.size));
+      return {found,entries:1,skipped};
+    }
     const magic = await slice(0, 4);
     if (magic[0]===80 && magic[1]===75) {
       // Only read the directory and selected component bodies. Reject split and ZIP64 archives.
@@ -201,6 +281,6 @@ const BackupAnalyzer = (() => {
       return {name:name==='remoteui'?'RemoteUI':name,labels,result};
     });
   }
-  return {scan,compare};
+  return {scan,compare,metadata};
 })();
 if (typeof module !== 'undefined') module.exports = BackupAnalyzer;

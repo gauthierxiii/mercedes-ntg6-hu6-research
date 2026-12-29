@@ -1274,7 +1274,7 @@ def page_explorer():
     policy = LOCAL_POLICY
     top = top.replace("<head>", "<head>\n"+policy).replace("</head>", style+"</style>\n</head>")
     hero = inner_top("en","","explorer",None,"Configuration Explorer",[APPLE,ANDROID],
-                     "Local processing · v0.4","Configuration Explorer",f'<p class="lede">{desc}</p>')
+                     "Local processing · v0.5","Configuration Explorer",f'<p class="lede">{desc}</p>')
     page = "\n".join([top, hero.replace("\n  \n", "\n"), content, "</main>", footer("en"), page_end()])
     for asset in ("home.css", "style.css", "main.js"):
         page = page.replace(ROOT+asset, asset)

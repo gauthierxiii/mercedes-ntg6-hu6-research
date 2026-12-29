@@ -1,6 +1,10 @@
-# Backup Analyzer v0.4
+# Backup Analyzer v0.5
 
 [Open the analyzer](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html#backup). Use **Try sample archives**, then **Load A** on the first result and **Load B** on the second. The example uses fabricated INI data. On a 1920 × 720 panel the two rectangles cover 65.6% and 100% of the area. A larger rectangle does not establish that more content is visible.
+
+## Firmware Metadata Explorer
+
+[Explore local manifests](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html#metadata) or read the [W213 source review, supported formats and limitations](firmware-metadata.md). The example deliberately leaves FreshUp unknown.
 
 ## Inspect an existing backup
 

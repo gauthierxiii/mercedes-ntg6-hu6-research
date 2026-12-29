@@ -109,3 +109,49 @@ assert.equal(result([x],[{...x,hash:undefined}]),'Unknown');
     def test_invalid_binary_crc(self):
         data = zipped(zipfile.ZIP_STORED)
         self.assertIn('error', scan(data.replace(b'dummy', b'dumMy')))
+
+    def test_metadata_fields_and_privacy(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as archive:
+            archive.writestr('etc/os-release', 'VERSION_ID="3.1"\nBUILD_ID=demo\nVIN=private')
+            archive.writestr('hu6/firmware.json', '{"apiLevel":81,"serial":"private","manufacturer":"Example"}')
+            archive.writestr('../build.prop', 'FUP=4')
+            archive.writestr('metadata.txt', 'apilevel/ntg6/081')
+        rows = scan(buf.getvalue())['found']
+        self.assertEqual(len(rows), 3)
+        self.assertNotIn('private', str(rows))
+        self.assertNotIn('FreshUp', str(rows))
+        self.assertEqual(rows[1]['metadata'][0]['value'], '081')
+        self.assertEqual(rows[2]['metadata'][0]['value'], '081')
+
+    def test_package_metadata(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('parts.spdx.json', json.dumps({'spdxVersion':'SPDX-2.3','packages':[
+                {'name':'fixture','versionInfo':'1.0','licenseDeclared':'MIT'}]}))
+            archive.writestr('bom.json', json.dumps({'bomFormat':'CycloneDX','components':[
+                {'name':'fixture','version':'1.0','licenses':[{'license':{'id':'MIT'}}]}]}))
+        a,b = scan(buf.getvalue())['found']
+        self.assertEqual(a['metadata'],b['metadata'])
+        self.assertEqual(a['metadata'][0]['value'],'1.0 · MIT')
+
+    def test_metadata_unsupported(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as archive:
+            archive.writestr('version.txt', 'x'*1048577)
+            archive.writestr('build.json', '{')
+            archive.writestr('build.prop', 'FUP=3.7\nFreshUp=4\nREGION=ECE')
+        a,b,c = scan(buf.getvalue())['found']
+        self.assertNotIn('metadata',a)
+        self.assertIn('invalid',b['status'])
+        self.assertEqual([x['value'] for x in c['metadata']],['FUP3.7','FUP4','ECE'])
+
+    def test_standalone_metadata(self):
+        subprocess.run(['node','-e',"""
+const assert=require('node:assert/strict');
+const {scan}=require('./site/assets/backup-analyzer.js');
+scan(new File(['API_LEVEL=081\\nBUILD_DATE=2026-01-15'],'build.prop')).then(({found})=>{
+ assert.equal(found[0].metadata[1].value,'2026-01-15');
+ assert.equal(found[0].metadata[0].value,'081');
+});
+"""],cwd=ROOT,check=True)
