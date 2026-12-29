@@ -11,17 +11,38 @@ button,select{border-radius:24px;padding:10px 15px;color:inherit;background:#202
 canvas{display:block;width:100%;aspect-ratio:8/3;object-fit:contain;touch-action:none;border-radius:12px;cursor:crosshair;outline:1px solid #ffffff20}canvas:fullscreen{height:100%;border-radius:0;background:#000}
 aside{justify-content:space-between;margin-top:18px}strong{font-size:1.2em;display:block}output{display:block;font:14px monospace;margin:14px 0}
 </style>
-<main><small>NTG6 / HU6 &nbsp; · &nbsp; OFFLINE LAB &nbsp; · &nbsp; 0.1</small>
-<h1>Projection renderer</h1>
+<main><small>NTG6 / HU6 &nbsp; · &nbsp; OFFLINE LAB &nbsp; · &nbsp; 0.2</small>
+<h1>Projection renderer · Dual Display</h1>
 <p>1920 × 720 reference panel · Local playback only. No CarPlay session or vehicle connection. API 081 unverified.</p>
-<section><!-- controls --><nav aria-label="Preview controls"><button id="open">Open image or video</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,video/*" hidden>
-<select id="demo" aria-label="Test pattern"><option value="1920,720">1920 × 720 · target</option><option value="1280,720">1280 × 720 · stream</option><option value="1280,708">1280 × 708 · window model</option><option value="custom" disabled>Local media</option></select>
+<section><!-- controls -->
+<style>
+.cockpit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cockpit figure{margin:0;min-width:0}
+.cockpit figcaption{font-size:14px;margin-bottom:10px;color:#becbe1}
+.cockpit #cluster{cursor:default;touch-action:auto}
+.cockpit:fullscreen{background:#050a12;align-content:center;padding:2vw}
+#route{accent-color:#79f6dc;max-width:100%;vertical-align:middle}
+@media(max-width:760px){.cockpit{grid-template-columns:1fr}}
+</style>
+<h2>W213 facelift · Dual Display</h2>
+<p>Two simulated 1920 × 720 surfaces. Move along the sample route while the center display stays on media or a test pattern.</p>
+<nav aria-label="Instrument cluster">
+<select id="clusterMode" aria-label="Cluster layout"><option value="dials">Map between dials</option><option value="wide">Wide map</option><option value="turn">Turn guidance</option></select>
+<label>Route progress <input type="range" min="0" max="100" value="25" id="route"></label>
+<button id="both">Fullscreen pair</button></nav>
+<div class="cockpit" id="pair">
+<figure><figcaption>01 · Instrument cluster</figcaption><canvas id="cluster" width="1920" height="720" aria-label="Simulated route"></canvas></figure>
+<figure><figcaption>02 · Center display</figcaption><canvas id="panel" width="1920" height="720" aria-label="Projection test surface"></canvas></figure>
+</div>
+<h3>Center display</h3>
+<nav aria-label="Preview controls"><button id="open">Open image or video</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,video/*" hidden>
+<select id="demo" aria-label="Center source"><option value="media">Media demo · silent</option><option value="1920,720">1920 × 720 · target</option><option value="1280,720">1280 × 720 · stream</option><option value="1280,708">1280 × 708 · window model</option><option value="custom" disabled>Local media</option></select>
 <select id="mode" aria-label="Scaling"><option value="fit">Fit · preserve shape</option><option value="crop">Fill · crop</option><option value="stretch">Stretch · distort</option></select>
-<button id="play" hidden>Pause</button><button id="full">Fullscreen</button></nav>
-<canvas id="panel" width="1920" height="720" aria-label="Projection test surface"></canvas>
+<button id="play" hidden>Pause</button><button id="full">Fullscreen center</button></nav>
+
 <aside id="stats"></aside><p id="note" role="status"></p><output id="point">Tap the preview to check source coordinates.</output><!-- /controls --></section>
 <p>The circles expose distortion. Edge markers reveal cropping. Native means the input dimensions match the panel, regardless of how the original image was produced.</p></main>
-<!-- scripts --><script src="projection.js"></script>
+<!-- scripts --><script src="dual.js"></script><script src="projection.js"></script>
 <script>
 'use strict';
 const by=id=>document.getElementById(id),panel=by('panel'),demo=by('demo'),mode=by('mode'),play=by('play');
@@ -40,7 +61,12 @@ function render(){
  by('note').textContent=t.native?'Native dimensions · 1:1 mapping.':Math.abs(t.sx-t.sy)>1e-8?'Distorted · full width without extra content.':t.retained<.99999?'Cropped · some source pixels are outside the panel.':'Proportions preserved · unused panel space stays black.';
 }
 function pattern(){
- clear();const [w,h]=demo.value.split(',').map(Number);
+ clear();
+ if(demo.value==='media'){
+   src=document.createElement('canvas');src.width=1920;src.height=720;
+   Dual.media(src);render();return;
+ }
+ const [w,h]=demo.value.split(',').map(Number);
  src=document.createElement('canvas');src.width=w;src.height=h;const c=src.getContext('2d');
  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1e3d95');g.addColorStop(.55,'#413688');g.addColorStop(1,'#006972');c.fillStyle=g;c.fillRect(0,0,w,h);
  c.strokeStyle='#ffffff25';for(let x=0;x<w;x+=80)c.strokeRect(x,0,80,h);for(let y=0;y<h;y+=80)c.strokeRect(0,y,w,80);
@@ -70,5 +96,14 @@ panel.onpointerdown=e=>{
  const px=(e.clientX-r.left-r.width/2)/s+960,py=(e.clientY-r.top-r.height/2)/s+360;
  const hit=transform.touch(px,py);by('point').textContent=hit?'Panel '+Math.floor(px)+', '+Math.floor(py)+' → Source '+Math.floor(hit.x)+', '+Math.floor(hit.y):'Outside image · input ignored'
 };
+function drawCluster(){
+ const step=Number(by('route').value);
+ const layout=by('clusterMode');
+ Dual.cluster(by('cluster'),layout.value,step);
+ by('cluster').ariaLabel=layout.selectedOptions[0].text+' · turn right in '+(400-step*3)+' m';
+}
+by('clusterMode').onchange=by('route').oninput=drawCluster;
+by('both').onclick=async()=>{try{await by('pair').requestFullscreen()}catch{by('note').textContent='Browser fullscreen unavailable.'}};
+drawCluster();
 pattern()
 </script><!-- /scripts --></html>
