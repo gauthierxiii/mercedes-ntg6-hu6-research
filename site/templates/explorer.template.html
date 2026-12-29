@@ -34,17 +34,39 @@
 #state {color:#ffd58b}
 #err {color:#ffb09f}
 @media(max-width:740px){.explorer .compare-grid{grid-template-columns:1fr}}
+#metadata{margin:22px 0;padding:18px;border:1px solid var(--panel-brd);background:var(--tile);border-radius:18px}
+#metaSource,#metaCount{color:var(--good);font-size:14px}
+#metaRows td{vertical-align:top;max-width:260px;overflow-wrap:anywhere}
+#metaRows small{color:var(--body);font-size:11px}
+#metadata th{position:sticky;top:0;background:#131622}
+#metadata h3{margin:0;font-size:20px}
 </style>
 <div class="explorer">
 <section class="glass pad" id="backup" aria-labelledby="archive-title">
-<div class="bar"><h2 id="archive-title">Backup Analyzer <small>v0.4</small></h2><button id="sample">Try sample archives</button></div>
-<p>Compare authorized backups from the same head unit and software build. Add all parts for each side. Files stay in your browser.</p>
+<div class="bar"><h2 id="archive-title">Backup Analyzer <small>v0.5</small></h2><button id="sample">Try sample archives</button></div>
+<p>Compare authorized backups from the same head unit and software build. Select TAR, TGZ, ZIP or individual metadata files for one or both sides. Files stay in your browser.</p>
 <div class="compare-grid">
-<label><b>A · Reference</b><input id="archives" type="file" multiple accept=".tar,.tgz,.tar.gz,.zip"></label>
-<label><b>B · Comparison</b><input id="archivesB" type="file" multiple accept=".tar,.tgz,.tar.gz,.zip"></label>
+<label><b>A · Reference</b><input id="archives" type="file" multiple></label>
+<label><b>B · Comparison</b><input id="archivesB" type="file" multiple></label>
 </div>
 <div class="bar"><button class="cta" id="compareFiles">Scan &amp; compare</button><button id="cancelScan" hidden>Stop</button><button id="forget">Clear all</button></div>
-<div id="scanStatus" role="status">No archives selected. You can also paste INI text below.</div>
+<div id="scanStatus" role="status">No files selected. You can also paste INI text below.</div>
+<div id="metadata" style="scroll-margin-top:110px">
+<div class="bar"><h3>Firmware Metadata Explorer</h3><span id="metaSource">Local only</span></div>
+<p id="metaStatus" role="status">Choose an archive or manifest above, or try the synthetic sample. API 081 alone cannot identify FreshUp.</p>
+<div id="metaResults" hidden>
+<div class="bar"><label>Filter fields and packages <input id="metaQuery" type="search" autocomplete="off" placeholder="Build, FreshUp, library…"></label><button id="metaSave">Download presence report</button></div>
+<p class="sub">Reports include field names, comparison status and package counts only. Raw values, file paths and package names stay on this page.</p>
+<div style="overflow:auto;max-height:420px" role="region" aria-label="Firmware metadata comparison" tabindex="0">
+<table style="min-width:490px"><thead><tr><th>Field or package</th><th>A</th><th>B</th><th>Observation</th></tr></thead><tbody id="metaRows"></tbody></table>
+</div>
+<output id="metaCount"></output>
+</div>
+<details><summary>Supported metadata and evidence limits</summary>
+<p>Reads explicit fields in os-release, build.prop, version.txt, firmware.json and similar named manifests. Package versions and license declarations come from SPDX 2.x or CycloneDX JSON inventories such as sbom.json. Use files up to 1 MiB each. Unrecognized or missing data stays unknown. Check each local source in the inventory below.</p>
+<p>The <a href="https://moba.i.mercedes-benz.com/bai-cars/ba/foss/content/en/Cars/pdfs/FOSS_License_E-Class_213.pdf#page=4" target="_blank" rel="noopener">Mercedes-Benz E-Class 213 license matrix ↗</a> covers multiple vehicle configurations. Its Headunit column cannot identify your API 081 software. <a href="https://github.com/time4cs/mercedes-ntg6-hu6-research/blob/main/research/firmware-metadata.md">Read the evidence and file guide ↗</a></p>
+</details>
+</div>
 <div id="comparison" hidden>
 <h3>Component comparison</h3>
 <div style="overflow:auto"><table style="min-width:420px"><thead><tr><th>Component</th><th>A</th><th>B</th><th>SHA-256</th></tr></thead><tbody id="components"></tbody></table></div>
@@ -181,7 +203,7 @@ function discardArchives(){
   clearComparison();
   el('inventory').replaceChildren();
   el('cancelScan').hidden=true;
-  el('scanStatus').textContent='No archives selected.';
+  el('scanStatus').textContent='No files selected.';
 }
 function openEntry(id,item,sample,filename){
   if(demo || sampleMode!==sample)loadExample(false);
@@ -195,7 +217,77 @@ function openEntry(id,item,sample,filename){
   el('platform').value=item.name==='carplay25.ini'?'Apple CarPlay':'Android Auto';
   update();
 }
+function resetMetadata(){
+  el('metaResults').hidden=true;el('metaRows').replaceChildren();el('metaQuery').value='';
+  el('metaCount').textContent='';el('metaSave').onclick=el('metaQuery').oninput=null;
+  el('metaStatus').textContent='Choose files above or try the synthetic sample. API 081 alone cannot identify FreshUp.';
+  el('metaSource').textContent='Local only';
+}
+function showMetadata(sides,sample,failed){
+  const status=el('metaStatus');
+  el('metaSource').textContent=sample?'Synthetic example':'Local files';
+  if(failed){status.textContent='Scan incomplete. Metadata comparison withheld.';return}
+  const index=new Map(),counts=[0,0];
+  const ensure=(label,kind='field')=>{
+    const key=kind+'|'+label;
+    if(!index.has(key))index.set(key,{label,kind,values:[new Map(),new Map()]});
+    return index.get(key);
+  };
+  for(const key of ['API level','FreshUp','Build ID','Build date','Manufacturer','Region'])ensure(key);
+  let rows=0,skips=0;
+  sides.forEach((side,i)=>side.forEach(entry=>{
+    if(entry.manifest&&!entry.metadata)skips++;
+    for(const {label,value,kind} of entry.metadata||[]){
+      const values=ensure(label,kind).values[i];
+      if(kind==='package'&&!values.size)counts[i]++;
+      if(!values.has(value))values.set(value,entry.path);
+      rows++;
+    }
+  }));
+  const warning=skips?' '+skips+' unsupported or skipped metadata files.':'';
+  if(!rows){status.textContent='No recognized fields. Build and FreshUp unknown.'+warning;return}
+  const report=['# Firmware metadata presence',sample?'SYNTHETIC EXAMPLE':'Local observations',
+    'No compatibility verdict. Only recognized fields are counted.'+warning,
+    'Package names counted in A / B: '+counts.join(' / '),'','| Field | A | B | Comparison |','| --- | --- | --- |'];
+  let conflicts=0;
+  const items=[];
+  for(const {label,kind,values} of index.values()){
+    const tr=el('metaRows').insertRow();
+    tr.insertCell().textContent=(kind==='package'?'Package · ':'')+label;
+    for(const side of values){
+      const cell=tr.insertCell();
+      cell.textContent=side.size?[...side.keys()].slice(0,3).join(' / ')+(side.size>3?' …':''):'Unknown';
+      if(side.size){
+        const source=document.createElement('small');source.style.display='block';
+        source.textContent=[...new Set(side.values())].slice(0,3).join(' · ');
+        cell.append(source);
+      }
+    }
+    const [a,b]=values;
+    const result=a.size>1||b.size>1?'Multiple values':!a.size||!b.size?'Unknown':
+      a.keys().next().value===b.keys().next().value?'Same':'Different';
+    if(result==='Multiple values')conflicts++;
+    if(result==='Different')tr.dataset.change='yes';
+    tr.insertCell().textContent=result;
+    if(kind==='field')report.push('| '+[label,...values.map(v=>v.size?'Present':'Unknown'),result].join(' | ')+' |');
+    items.push([tr,label.toLowerCase()]);
+  }
+  status.textContent='Declared values only. '+counts.join(' / ')+' package names in A / B. '+conflicts+' rows with multiple values. FreshUp is never inferred from API level.'+warning;
+  el('metaQuery').oninput=()=>{
+    const q=el('metaQuery').value.trim().toLowerCase();let n=0;
+    for(const [tr,label] of items){tr.hidden=!label.includes(q);if(!tr.hidden)n++}
+    el('metaCount').textContent=n+' of '+items.length+' rows';
+  };
+  el('metaQuery').oninput();
+  el('metaSave').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([report.join('\n')],{type:'text/markdown'}));
+    link.download='ntg6-metadata-presence.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  el('metaResults').hidden=false;
+}
 function clearComparison(){
+  resetMetadata();
   el('comparison').hidden=true;
   el('components').replaceChildren();
   el('saveComponents').onclick=null;
@@ -229,13 +321,13 @@ async function scanFiles(files,sample=false,split=files.length){
   el('cancelScan').hidden=false;
   let count=0,failed=0;
   if(!files.length||files.length>12){
-    status.textContent='Select 1 to 12 archives.';
+    status.textContent='Select 1 to 12 files.';
     el('cancelScan').hidden=true;
     return;
   }
   for(const [index,file] of files.entries()){
     const side=index<split?0:1;
-    const label='Archive '+(index+1)+' of '+files.length;
+    const label='File '+(index+1)+' of '+files.length;
     status.textContent=label+' · Scanning locally…';
     const group=document.createElement('article');
     const heading=document.createElement('h3');
@@ -273,9 +365,12 @@ async function scanFiles(files,sample=false,split=files.length){
     }
   }
   if(job!==controller)return;
-  status.textContent=(sample?'Synthetic example · ':'')+count+' matches across '+files.length+' archives. '+
-    (failed?failed+' incomplete. ':'')+(count?'Use Load A and Load B for matching INI files.':'No target names found in completed scans.');
-  if(!failed && split && split<files.length)showComparison(sides,sample);
+  const hasIni=sides.some(side=>side.some(row=>row.text!==undefined));
+  const hasComponents=sides.some(side=>side.some(row=>!row.manifest));
+  status.textContent=(sample?'Synthetic example · ':'')+count+' matches across '+files.length+' files. '+
+    (failed?failed+' incomplete. ':'')+(hasIni?'Use Load A and Load B for matching INI files.':count?'Review the local results below.':'No target names found in completed scans.');
+  showMetadata(sides,sample,failed);
+  if(!failed && hasComponents && split && split<files.length)showComparison(sides,sample);
   if(failed)status.textContent+=' Comparison withheld because a scan failed.';
   el('cancelScan').hidden=true;
   job=null;
@@ -309,6 +404,8 @@ el('sample').onclick=async()=>{
     return [h,bytes,new Uint8Array(512-bytes.length)];
     }
     return new File([...entry('var/opt/remoteui/configuration/CarPlay/carplay25.ini',ini),
+      ...entry('etc/firmware.json',JSON.stringify({apiLevel:'081',buildId:'DEMO-01',buildDate:'2026-01-15',manufacturer:'Example',region:'ECE'})),
+      ...entry('etc/sbom.json',JSON.stringify({bomFormat:'CycloneDX',components:[{name:'example-display',version:i?'1.1':'1.0',licenses:[{license:{id:'MIT'}}]}]})),
       ...entry('opt/remoteui/bin/RemoteUI','fixture-'+i),
       ...entry('opt/remoteui/lib/libconn_carplay.so','same fixture'),new Uint8Array(1024)],i?'sample-B.tar':'sample-A.tar');
   });

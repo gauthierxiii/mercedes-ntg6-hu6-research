@@ -4,7 +4,7 @@ Can Apple CarPlay and Android Auto use the full width of the factory NTG6 displa
 
 **Project website:** <https://time4cs.github.io/mercedes-ntg6-hu6-research/>
 
-[Open NTG6 Configuration Explorer](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html) to compare numeric INI display settings locally. [Backup Analyzer v0.4](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html#backup) compares component fingerprints across TAR, TGZ and ZIP backups in your browser. [Formats, privacy and limitations](research/backup-analyzer.md). Review the Markdown export before sharing. The included example uses synthetic data.
+[Open NTG6 Configuration Explorer](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html) to compare numeric INI display settings locally. [Backup Analyzer v0.5](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html#backup) compares component fingerprints across TAR, TGZ and ZIP backups in your browser. [Firmware Metadata Explorer](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html#metadata) reads explicit build fields and package license declarations. [W213 evidence and file guide](research/firmware-metadata.md). [Formats, privacy and limitations](research/backup-analyzer.md). Review the Markdown export before sharing. The included example uses synthetic data.
 
 [HU6 Projection Renderer v0.1](https://time4cs.github.io/mercedes-ntg6-hu6-research/projection-renderer.html) · [MIT source and tests](tools/projection/) · [Archive notes](research/archive-notes/)
 
