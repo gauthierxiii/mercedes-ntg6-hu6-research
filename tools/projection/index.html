@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src blob:; connect-src 'none'; base-uri 'none'">
+<title>HU6 · Projection renderer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#172446,transparent 58%),#080b12;color:#f7f9ff;font:16px/1.5 system-ui;min-height:100vh}
+main{width:min(1120px,94%);margin:auto;padding:5vh 0}small,b{color:#7fe4cf;letter-spacing:.08em}h1{font-size:clamp(28px,5vw,56px);letter-spacing:-.05em;line-height:1.1;margin:.3em 0}p,output{color:#becbe1}
+section{padding:clamp(14px,3vw,26px);border:1px solid #ffffff27;background:#111522bf;border-radius:26px}
+nav,aside{display:flex;gap:12px;flex-wrap:wrap;align-items:center}nav{margin:0 0 16px}
+button,select{border-radius:24px;padding:10px 15px;color:inherit;background:#20293d;border:1px solid #ffffff30;font:inherit;max-width:100%;cursor:pointer}button:hover,select:hover{border-color:#85ead6}#open{background:#e5fff9;color:#111927}
+canvas{display:block;width:100%;aspect-ratio:8/3;object-fit:contain;touch-action:none;border-radius:12px;cursor:crosshair;outline:1px solid #ffffff20}canvas:fullscreen{height:100%;border-radius:0;background:#000}
+aside{justify-content:space-between;margin-top:18px}strong{font-size:1.2em;display:block}output{display:block;font:14px monospace;margin:14px 0}
+</style>
+<main><small>NTG6 / HU6 &nbsp; · &nbsp; OFFLINE LAB &nbsp; · &nbsp; 0.1</small>
+<h1>Projection renderer</h1>
+<p>1920 × 720 reference panel · Local playback only. No CarPlay session or vehicle connection. API 081 unverified.</p>
+<section><!-- controls --><nav aria-label="Preview controls"><button id="open">Open image or video</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,video/*" hidden>
+<select id="demo" aria-label="Test pattern"><option value="1920,720">1920 × 720 · target</option><option value="1280,720">1280 × 720 · stream</option><option value="1280,708">1280 × 708 · window model</option><option value="custom" disabled>Local media</option></select>
+<select id="mode" aria-label="Scaling"><option value="fit">Fit · preserve shape</option><option value="crop">Fill · crop</option><option value="stretch">Stretch · distort</option></select>
+<button id="play" hidden>Pause</button><button id="full">Fullscreen</button></nav>
+<canvas id="panel" width="1920" height="720" aria-label="Projection test surface"></canvas>
+<aside id="stats"></aside><p id="note" role="status"></p><output id="point">Tap the preview to check source coordinates.</output><!-- /controls --></section>
+<p>The circles expose distortion. Edge markers reveal cropping. Native means the input dimensions match the panel, regardless of how the original image was produced.</p></main>
+<!-- scripts --><script src="projection.js"></script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id),panel=by('panel'),demo=by('demo'),mode=by('mode'),play=by('play');
+let src,transform,url,raf;
+function clear(){
+ cancelAnimationFrame(raf);if(src instanceof HTMLVideoElement){src.pause();src.removeAttribute('src');src.load()}
+ if(url)URL.revokeObjectURL(url);url=null;src=null;transform=null;play.hidden=true;
+ panel.getContext('2d').clearRect(0,0,1920,720);by('stats').replaceChildren();by('point').textContent='Tap the preview to check source coordinates.';
+}
+function render(){
+ if(!src||src instanceof HTMLVideoElement&&src.readyState<2||src instanceof Image&&!src.naturalWidth)return;
+ const t=transform=Projection.draw(panel,src,mode.value);
+ by('stats').replaceChildren();
+ for(const [label,value] of [['Source',t.w+' × '+t.h],['Panel used',(100*t.coverage).toFixed(1)+'%'],['Source visible',(100*t.retained).toFixed(1)+'%'],['Scale X / Y',t.sx.toFixed(3)+' / '+t.sy.toFixed(3)]]){
+ const div=document.createElement('div'),strong=document.createElement('strong');strong.textContent=value;div.append(label,strong);by('stats').append(div)}
+ by('note').textContent=t.native?'Native dimensions · 1:1 mapping.':Math.abs(t.sx-t.sy)>1e-8?'Distorted · full width without extra content.':t.retained<.99999?'Cropped · some source pixels are outside the panel.':'Proportions preserved · unused panel space stays black.';
+}
+function pattern(){
+ clear();const [w,h]=demo.value.split(',').map(Number);
+ src=document.createElement('canvas');src.width=w;src.height=h;const c=src.getContext('2d');
+ const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1e3d95');g.addColorStop(.55,'#413688');g.addColorStop(1,'#006972');c.fillStyle=g;c.fillRect(0,0,w,h);
+ c.strokeStyle='#ffffff25';for(let x=0;x<w;x+=80)c.strokeRect(x,0,80,h);for(let y=0;y<h;y+=80)c.strokeRect(0,y,w,80);
+ c.lineWidth=6;c.strokeStyle='#92ffe6';c.strokeRect(8,8,w-16,h-16);
+ for(const x of [w/5,w*4/5]){c.beginPath();c.arc(x,h/2,125,0,2*Math.PI);c.stroke()}
+ c.fillStyle='white';c.textAlign='center';c.font='bold 54px system-ui';c.fillText(w+' × '+h,w/2,h/2+16);
+ c.font='28px monospace';for(const y of [56,h-36])c.fillText('EDGE   /   SYNTHETIC TEST PATTERN',w/2,y);render()
+}
+demo.onchange=pattern;mode.onchange=()=>{by('point').textContent='Tap the preview to check source coordinates.';render()};by('open').onclick=()=>by('file').click();
+by('file').onchange=e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';clear();demo.value='custom';by('note').textContent='Loading…';
+ const video=file.type.startsWith('video/'), media=src=video?document.createElement('video'):new Image();
+ media.onerror=()=>{if(src===media){clear();by('note').textContent='Unsupported media. Choose another file or a test pattern.'}};
+ if(video){
+ media.playsInline=true;media.muted=true;media.loop=true;
+ media.onloadeddata=()=>{if(media!==src)return;render();play.hidden=false;play.textContent='Play';media.play().catch(()=>{})};
+ media.onplay=()=>{if(media!==src)return;play.textContent='Pause';cancelAnimationFrame(raf);
+ function frame(){if(src!==media||media.paused)return;if(media.readyState>=2){if(transform?.w!==media.videoWidth||transform?.h!==media.videoHeight)render();else transform=Projection.draw(panel,media,mode.value)}raf=requestAnimationFrame(frame)}frame()};
+ media.onpause=()=>{if(media===src)play.textContent='Play'}
+ }else media.onload=()=>{if(media===src)render()};
+ media.src=url=URL.createObjectURL(file)
+};
+play.onclick=()=>src.paused?src.play():src.pause();
+by('full').onclick=async()=>{try{await panel.requestFullscreen()}catch{by('note').textContent='Browser fullscreen unavailable.'}};
+panel.onpointerdown=e=>{
+ if(!transform)return;const r=panel.getBoundingClientRect(),s=Math.min(r.width/1920,r.height/720);
+ const px=(e.clientX-r.left-r.width/2)/s+960,py=(e.clientY-r.top-r.height/2)/s+360;
+ const hit=transform.touch(px,py);by('point').textContent=hit?'Panel '+Math.floor(px)+', '+Math.floor(py)+' → Source '+Math.floor(hit.x)+', '+Math.floor(hit.y):'Outside image · input ignored'
+};
+pattern()
+</script><!-- /scripts --></html>
