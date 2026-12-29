@@ -28,12 +28,6 @@ See the [paired measurement report](paired-projection.md) for the landmark metho
 
 The simulator uses two independent 1920 × 720 reference canvases. We chose the same dimensions for layout comparisons. Physical panel dimensions, negotiated video sizes and available drawing regions on the target W213 remain unverified. The speed, route, gauges and media card are synthetic.
 
-### What the demonstration establishes
-
-In [discussion #10](https://github.com/time4cs/mercedes-ntg6-hu6-research/discussions/10), David Ilie of MBRetrofit Tools identifies the demonstration car as a [CLA series 118 running NTG6](https://www.youtube.com/watch?v=mF7FM62xfvs&t=7s). At [1:40](https://www.youtube.com/watch?v=mF7FM62xfvs&t=100s) a map appears between the dials. At [1:50](https://www.youtube.com/watch?v=mF7FM62xfvs&t=110s) the cluster shows a wider map while the center shows media. This is consistent with independent views. The footage leaves the map provider, video transport, hardware configuration and exact HU6 build unresolved.
-
-The [settings sequence](https://www.youtube.com/watch?v=mF7FM62xfvs&t=159s) shows separate cluster and display entries. The [information screen](https://www.youtube.com/watch?v=mF7FM62xfvs&t=169s) reads `MBRetrofit Tools Remote Application`, version `0.1.0 (d3dd2f73)`. This identifies the displayed application. The eight characters alone cannot establish a Git commit or the vehicle firmware version. Our public GitHub search found no matching source. The [OSS distribution repository](https://github.com/MBRetrofitToolsDistribution/MBRetrofitToolsDistribution) contained only a README at review time. The footage provides no basis for attributing an installation method or a specific CVE to this application.
-
 ### Platform support and open questions
 
 - [Apple, Advances in CarPlay Systems, WWDC 2019](https://developer.apple.com/videos/play/wwdc2019/252/) describes multiple H.264 streams for supported instrument clusters, including separate map and maneuver views. A turn prompt alone cannot establish video map support.

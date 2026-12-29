@@ -1251,7 +1251,7 @@ def page_renderer():
 <p class="sub after">Media stays in this tab. Videos play silently. Tap the preview to map a point back to the source. Press Escape to leave fullscreen.</p>
 </section>
 <section class="glass pad"><h2>What can two screens show?</h2>
-<p class="sub">A CLA demonstration shows a map in the cluster while media remains on the center display. Apple and Google document secondary navigation views. The map source and compatibility with W213 API 081 remain open questions.</p>
+<p class="sub">Apple and Google document secondary navigation views. In this simulator, the cluster follows a synthetic route while the center display plays local media. W213 API 081 compatibility remains unverified.</p>
 <p class="more"><a href="{REPO}/blob/main/research/display-architecture.md#w213-facelift-dual-display">Dual Display report and test procedure ↗</a></p></section>
 <section class="glass pad"><h2>Read the test pattern</h2>
 <div class="grid c3">
