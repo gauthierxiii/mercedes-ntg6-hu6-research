@@ -21,3 +21,30 @@ See [the reported configuration fields](fullscreen-coding.md).
 ![Synthetic example with a sidebar, a wider field with additional blue markers, a cropped view missing triangles and a stretched circle.](projection-comparison.svg)
 
 See the [paired measurement report](paired-projection.md) for the landmark method, synthetic inputs and limits.
+
+## W213 facelift dual display
+
+[Try HU6 Projection Renderer v0.2](https://time4cs.github.io/mercedes-ntg6-hu6-research/projection-renderer.html) · [MIT source](../tools/projection/)
+
+The simulator uses two independent 1920 × 720 reference canvases. We chose the same dimensions for layout comparisons. Physical panel dimensions, negotiated video sizes and available drawing regions on the target W213 remain unverified. The speed, route, gauges and media card are synthetic.
+
+### What the demonstration establishes
+
+In [discussion #10](https://github.com/time4cs/mercedes-ntg6-hu6-research/discussions/10), David Ilie of MBRetrofit Tools identifies the demonstration car as a [CLA series 118 running NTG6](https://www.youtube.com/watch?v=mF7FM62xfvs&t=7s). At [1:40](https://www.youtube.com/watch?v=mF7FM62xfvs&t=100s) a map appears between the dials. At [1:50](https://www.youtube.com/watch?v=mF7FM62xfvs&t=110s) the cluster shows a wider map while the center shows media. This is consistent with independent views. The footage leaves the map provider, video transport, hardware configuration and exact HU6 build unresolved.
+
+The [settings sequence](https://www.youtube.com/watch?v=mF7FM62xfvs&t=159s) shows separate cluster and display entries. The [information screen](https://www.youtube.com/watch?v=mF7FM62xfvs&t=169s) reads `MBRetrofit Tools Remote Application`, version `0.1.0 (d3dd2f73)`. This identifies the displayed application. The eight characters alone cannot establish a Git commit or the vehicle firmware version. Our public GitHub search found no matching source. The [OSS distribution repository](https://github.com/MBRetrofitToolsDistribution/MBRetrofitToolsDistribution) contained only a README at review time. The footage provides no basis for attributing an installation method or a specific CVE to this application.
+
+### Platform support and open questions
+
+- [Apple, Advances in CarPlay Systems, WWDC 2019](https://developer.apple.com/videos/play/wwdc2019/252/) describes multiple H.264 streams for supported instrument clusters, including separate map and maneuver views. A turn prompt alone cannot establish video map support.
+- [Google, View a map in the cluster](https://developer.android.com/design/ui/cars/guides/app-types/view-map-in-cluster) describes a separate, noninteractive navigation view during active guidance. Test Android Auto and CarPlay independently.
+- [Tencent Keen Lab, MBUX architecture overview](https://keenlab.tencent.com/en/whitepapers/Mercedes_Benz_Security_Research_Report_Final.pdf#page=10) documents a studied NTG6 architecture with distinct head unit and cluster components. Its Linux and Qt observations do not establish which projection features a particular W213 build exposes.
+- [MBTools, MBUX guide](https://mbtools.com/guide/mbux) reports a FreshUp-specific caveat for Android Auto fullscreen at API 081. This concerns center display layout. Cluster compatibility remains an independent question.
+
+### Repeatable comparison
+
+1. Select the media demo and move the route slider. Only the cluster should change. Compare the same distance in all three cluster layouts.
+2. Keep the route position fixed and switch the center to 1280 × 720. Fit should use 66.7% of the panel. Crop should retain 66.7% of the source. Stretch should change the circles into ovals. The cluster should stay unchanged.
+3. For an owner observation with the vehicle parked, record model, market, full build, FreshUp, cluster configuration, phone OS and connection type. Compare the cluster before, during and after phone guidance with factory navigation inactive. Switch the center to media. Record map, turn prompts or neither, and redact locations and personal identifiers. Mark the source unknown unless independently established.
+
+**Status** — W213 facelift, ECE, API 081. No vehicle validation, wireless negotiation or second stream capture has been performed by this renderer.
