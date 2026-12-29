@@ -1,0 +1,72 @@
+# HU6 archive review
+
+The recovered record describes an attempt to display native Apple CarPlay across a 1920 × 720 panel. Its final report leaves the vehicle test pending. No matched stock and modified RemoteUI pair was supplied. Compatibility with European API 081 remains unknown.
+
+## What the archive establishes
+
+A local review of ntg6_full_package.zip found 38 entries with 37 distinct contents. All entries passed their ZIP integrity checks. Those checks cannot establish authorship, safety or vehicle compatibility. The archive attributes the material to Dr.Binary. We could not independently verify that attribution or identify a redistribution license for the collection.
+
+The inventory below describes the supplied files in archive order. Sizes refer to uncompressed bytes. We have withheld the original code, conversation, private identifiers and raw attachments. No supplied code was executed for this review.
+
+## How projection fits together
+
+The phone and head unit negotiate a video stream. The head unit displays that stream inside a window on the physical panel. These three sizes can differ. The recovered scripts focus on RemoteUI and the proposed stream size. Neither directly edits carplay25.ini or libconn_carplay.so. Whether another implementation also changes configuration remains open.
+
+The factory observation records a 1280 × 708 window on a 1920 × 720 display. The first script describes a 1280 × 720 stream. The 12-pixel difference does not establish cropping. At fixed zoom, compare visible landmarks and proportions to distinguish extra map coverage from stretching. Record touch alignment separately.
+
+## Comparing the two accounts
+
+| Record | What it describes | Evidence gap |
+| --- | --- | --- |
+| msg139 | A change to a 1920 × 720 stream. A second proposal stretches the existing image. | The proposed frontend scaling is absent from the implementation. |
+| msg153 | Multiple input dimensions and an inspection mode. | No demonstrated match to an identified ECE API 081 build. |
+| Final report | The author reports applying a change. | No verified negotiated resolution or vehicle test result. |
+
+Both scripts calculate output fingerprints. Neither establishes what MBTools FullscreenSha256 measures. References to CarLife in the material do not establish availability on a European vehicle. Android Auto requires its own observations.
+
+## File inventory
+
+| No. | File | Subject | Bytes |
+| --- | --- | --- | --- |
+| 1 | PROJECT_OVERVIEW_EN.md | Recovery notes | 6,273 |
+| 2 | README.md | Recovery notes | 14,030 |
+| 3 | REPLAY_MANIFEST.md | Recovery notes | 4,620 |
+| 4 | Conversation transcript (name redacted) | Conversation record | 2,172,770 |
+| 5 | messages_resolved.json | Conversation record | 2,330,437 |
+| 6 | page.html.gz | Conversation record | 805,809 |
+| 7 | rows_all.json | Conversation record | 1,849,991 |
+| 8 | carplay_fullscreen_msg139.py | CarPlay study | 7,914 |
+| 9 | carplay_fullscreen_msg153.py | CarPlay study | 8,626 |
+| 10 | generate_gdvc_config.py | Activation and configuration | 2,658 |
+| 11 | install_license_config.py | Activation and configuration | 8,307 |
+| 12 | mbux_activator_msg191.py | Activation and configuration | 13,135 |
+| 13 | mbux_activator_msg193.py | Activation and configuration | 15,921 |
+| 14 | mbux_vc_license_patch.py | Activation and configuration | 19,586 |
+| 15 | patch_all_msg117.py | Combined changes | 8,541 |
+| 16 | patch_all_msg119.py | Combined changes | 8,052 |
+| 17 | patch_all_msg99.py | Combined changes | 4,253 |
+| 18 | patch_all_v6.py | Combined changes | 15,965 |
+| 19 | patch_emmc_libvc.py | Storage image changes | 11,385 |
+| 20 | patch_emmc_msg163_a.py | Storage image changes | 15,971 |
+| 21 | patch_emmc_msg163_b.py | Storage image changes | 13,837 |
+| 22 | patch_emmc_msg211.py | Storage image changes | 15,779 |
+| 23 | sysAct_patcher.py | System activation | 56,421 |
+| 24 | sysAct_patcher_v2_complete.py | System activation | 46,229 |
+| 25 | sysAct_patcher_v3.py | System activation · same bytes as 23 | 56,421 |
+| 26 | sysAct_patcher_v4.py | System activation | 60,530 |
+| 27 | sysAct_patcher_v5.py | System activation | 65,065 |
+| 28 | compare_dumps.py | Verification utility | 4,389 |
+| 29 | dump_ann.py | Verification utility | 2,308 |
+| 30 | final_verify.py | Verification utility | 8,116 |
+| 31 | scan_member.py | Verification utility | 1,435 |
+| 32 | verify_sites.py | Verification utility | 4,582 |
+| 33 | verify_v5_full.py | Verification utility | 7,589 |
+| 34 | COMPATIBILIDAD_v4.md | Reported results | 5,337 |
+| 35 | FICHEROS_Y_PARCHES.md | Reported results | 9,269 |
+| 36 | INFORME_POR_REGION.md | Reported results | 6,981 |
+| 37 | RESUMEN_FINAL.md | Reported results | 5,994 |
+| 38 | VERIFICACION_FLASHEO.md | Reported results | 3,397 |
+
+## Related research
+
+[RemoteUI evidence and sources](remoteui-and-config.md#api-081-evidence-review) · [Compatibility matrix](firmware-compatibility.md) · [Build observation form](hu6-build-evidence.md) · [Offline analysis tools](../tools/README.md)

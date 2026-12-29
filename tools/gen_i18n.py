@@ -563,6 +563,7 @@ MLABEL = {m[0]:m[5] for m in MODELS}
 def root_for(lang):
     return ROOT + ("" if lang=="en" else lang+"/")
 def href(lang, kind, slug=None):
+    if kind=="evidence": return ROOT+"archive-review.html"
     if kind=="explorer": return ROOT+"configuration-explorer.html"
     if kind=="index":  return root_for(lang)+"index.html"
     if kind=="aa":     return root_for(lang)+"android-auto-fullscreen.html"
@@ -1072,7 +1073,8 @@ RESEARCH_SLUGS = ["firmware-compatibility","root-and-fullscreen-architecture","u
 def research_list(lang):
     items="".join(f'<li><a href="{REPO}/blob/main/research/{f}.md">{t(lang,f"r{i}_t")}</a><br>{t(lang,f"r{i}_d")}</li>'
                   for i,f in enumerate(RESEARCH_SLUGS,1))
-    return f"""<section class="glass pad" id="research"><h2>{t(lang,'how_research_h')}</h2>
+    evidence = f'<p class="more"><a href="{href(lang,"evidence")}">HU6 archive review · API 081 and FreshUp</a></p>' if lang=="en" else ""
+    return f"""<section class="glass pad" id="research"><h2>{t(lang,'how_research_h')}</h2>{evidence}
 <p class="sub">{t(lang,'how_research_d')}</p>
 <ul class="clean cols">{items}</ul></section>"""
 
@@ -1232,6 +1234,61 @@ def page_explorer():
     return [page]
 
 write("configuration-explorer.html", page_explorer())
+def page_evidence():
+    import zipfile
+    research = PROJECT / "research"
+    read = lambda name: (research / name).read_text(encoding="utf-8")
+    review = read("archive-review.md")
+    matrix = read("firmware-compatibility.md")
+    def section(source, heading):
+        return source.split("## "+heading+"\n", 1)[1].split("\n## ", 1)[0].strip()
+    def paragraphs(value):
+        return "".join(f'<p class="sub after">{html.escape(p)}</p>' for p in value.split("\n\n"))
+    def table(label, text, count):
+        rows = [[html.escape(v.strip()) for v in line.strip("|").split("|")]
+                for line in text.splitlines() if line.startswith("|")]
+        assert len(rows)==count+2 and all(len(r)==len(rows[0]) for r in rows)
+        cols = "".join(f'<th scope="col">{v}</th>' for v in rows[0])
+        body = "".join('<tr>'+''.join(f'<td>{v}</td>' for v in row)+'</tr>' for row in rows[2:])
+        return table_wrap(label, f'<table><thead><tr>{cols}</tr></thead><tbody>{body}</tbody></table>')
+    form = "hu6-build-evidence.md"
+    shutil.copyfile(research / form, OUT / form)
+    with zipfile.ZipFile(OUT / "hu6-offline-tools.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
+        for asset in ["configuration-explorer.html","backup-analyzer.js","main.js","style.css","home.css",form]:
+            bundle.write(OUT / asset, asset)
+        for name in ["viewport.py","compare_view.py","LICENSE"]:
+            bundle.write(PROJECT / "tools" / name,name)
+        bundle.writestr("README.txt", "Open configuration-explorer.html in a current browser. For local comparison of authorized archives, select A and B and choose Scan & compare. Use Try sample archives to practice. Web Crypto requires a secure context. Site navigation and fonts may need internet. Optional Python 3 tools: python3 viewport.py --help and python3 compare_view.py --help. Review the blank Markdown form before sharing any findings.")
+    title = "HU6 archive review"
+    desc = review.split("\n\n")[1]
+    header_html = head("en",title+" · NTG6 RemoteUI",desc,"HU6, RemoteUI, API 081",absurl("en","evidence"),"evidence")
+    hero = inner_top("en","how","evidence",None,title,[APPLE,icon("file-lines")],
+        "38 files · Static review",title,f'<p class="lede">{desc}</p>',
+        '<div class="btns"><a class="cta" href="#evidence">Check compatibility</a><a class="cta ghost" href="#inventory">File inventory</a></div>')
+    comparison = section(review,"Comparing the two accounts")
+    return [header_html,hero,f"""
+<section class="glass pad"><h2>Stream, window and panel</h2>
+<div class="grid c2">{screen("Observed window · 1280 × 708")}{screen("Proposed full width · 1920 × 720",True)}</div>
+{paragraphs(section(review,"How projection fits together"))}
+<p class="more"><a href="{REPO}/blob/main/research/remoteui-and-config.md#api-081-evidence-review">RemoteUI architecture and sources ↗</a></p></section>
+<section class="glass pad"><h2>CarPlay scripts and reported results</h2>
+{table("CarPlay reports",comparison,3)}
+{paragraphs(comparison.split(chr(10)*2)[-1])}</section>
+<section class="glass pad" id="evidence" style="scroll-margin-top:110px"><h2>European API 081 compatibility</h2>
+{table("FreshUp evidence",section(matrix,"European API 081 evidence"),2)}
+<p class="sub after">Record FreshUp only when documented for the same unit and software build. API 081 alone cannot distinguish the two releases.</p>
+<div class="btns"><a class="cta" href="{form}" download>Download build form</a><a class="cta ghost" href="{REPO}/issues/16">Share observations ↗</a></div></section>
+<section class="glass pad"><h2>Compare your own backups</h2>
+<p class="sub">Compare component fingerprints locally, then measure the visible window and map coverage. The offline kit includes the Explorer, Backup Analyzer, two Python measurement tools and a blank form. Keep backups and identifiers private.</p>
+<div class="btns"><a class="cta" href="configuration-explorer.html#backup">Open Backup Analyzer</a><a class="cta ghost" href="hu6-offline-tools.zip" download>Download offline kit</a></div></section>
+<section class="glass pad" id="inventory" style="scroll-margin-top:110px"><h2>File inventory</h2>
+{paragraphs(section(review,"What the archive establishes"))}
+<details style="margin-top:20px"><summary style="cursor:pointer">View all 38 entries</summary>
+{table("Archive inventory",section(review,"File inventory"),38)}</details></section>
+</main>""",footer("en"),page_end()]
+
+write("archive-review.html", page_evidence())
+
 for lang in LANGS:
     write(root_rel(lang,"index.html"), page_index(lang))
     write(root_rel(lang,"android-auto-fullscreen.html"), page_aa(lang))
@@ -1275,6 +1332,7 @@ for lang in LANGS:
     rows.append(sm_url(absurl(lang,"sec"),"sec",None,"0.7"))
     rows.append(sm_url(absurl(lang,"status"),"status",None,"0.7"))
     rows.append(sm_url(absurl(lang,"wireless"),"wireless",None,"0.8"))
+rows.append(f"  <url><loc>{BASE}/archive-review.html</loc></url>")
 rows.append(f"  <url><loc>{BASE}/configuration-explorer.html</loc></url>")
 sm=('<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
@@ -1346,5 +1404,5 @@ for L in LANGS:
     with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(doc)
 
-n_pages = len(LANGS)*(9+len(MODELS)) + 1
+n_pages = len(LANGS)*(9+len(MODELS)) + 2
 print("WROTE %d languages, %d pages total, sitemap %d urls" % (len(LANGS), n_pages, len(rows)))
