@@ -1311,8 +1311,17 @@ def page_evidence():
     header_html = head("en",title+" · NTG6 RemoteUI",desc,"HU6, RemoteUI, API 081",absurl("en","evidence"),"evidence")
     hero = inner_top("en","how","evidence",None,title,[APPLE,icon("file-lines")],
         "38 files · Static review",title,f'<p class="lede">{desc}</p>',
-        '<div class="btns"><a class="cta" href="#evidence">Check compatibility</a><a class="cta ghost" href="#inventory">File inventory</a></div>')
+        '<div class="btns"><a class="cta" href="#evidence">Check compatibility</a><a class="cta ghost" href="#inventory">File inventory</a><a class="cta ghost" href="#credits">Credits</a></div>')
     comparison = section(review,"Comparing the two accounts")
+    # Render the controlled Markdown list from the report, with HTTPS links only.
+    import re
+    credits = []
+    for line in section(review,"Credits and provenance").splitlines():
+        name, detail = line.removeprefix("- **").split("** ",1)
+        body = re.sub(r"\[([^\]]+)\]\((https://github[.]com/[^ )]+)\)",
+                      r'<a href="\2">\1 ↗</a>',html.escape(detail))
+        credits.append(f'<article class="card"><p><strong>{html.escape(name)}</strong> {body}</p></article>')
+    guide = section(review,"Reading the inventory")
     return [header_html,hero,f"""
 <section class="glass pad"><h2>Stream, window and panel</h2>
 <div class="grid c2">{screen("Observed window · 1280 × 708")}{screen("Proposed full width · 1920 × 720",True)}</div>
@@ -1328,11 +1337,20 @@ def page_evidence():
 <section class="glass pad"><h2>Compare your own backups</h2>
 <p class="sub">Compare component fingerprints locally, then measure the visible window and map coverage. The offline kit includes the Explorer, Backup Analyzer, two Python measurement tools and a blank form. Keep backups and identifiers private.</p>
 <div class="btns"><a class="cta" href="configuration-explorer.html#backup">Open Backup Analyzer</a><a class="cta ghost" href="hu6-offline-tools.zip" download>Download offline kit</a></div></section>
-<section class="glass pad" id="inventory" style="scroll-margin-top:110px"><h2>File inventory</h2>
-{paragraphs(section(review,"What the archive establishes"))}
-<details style="margin-top:20px"><summary style="cursor:pointer">View all 38 entries</summary>
-{table("Archive inventory",section(review,"File inventory"),38)}</details></section>
-</main>""",footer("en"),page_end()]
+<section class="glass pad" id="inventory"><h2>Inside the archive</h2>
+{paragraphs(guide.split(chr(10)*2)[0])}
+{table("Evidence by category",guide,6)}
+<details class="file-list" open><summary>File inventory · 38 entries</summary>
+<div class="inventory-tools" hidden>
+<label>Find a file<input id="fileQuery" type="search" placeholder="Name or subject" autocomplete="off"></label>
+<label>File type<select id="fileType"><option value="">All files</option><option value="py">Python scripts</option><option value="md">Markdown documents</option><option value="data">Data records</option></select></label>
+<button class="cta ghost" id="clearFilter" type="button">Reset</button>
+<output id="matchCount" aria-live="polite"></output></div>
+{table("Archive inventory",section(review,"File inventory"),38)}</details>
+{paragraphs(section(review,"What the archive establishes"))}</section>
+<section class="glass pad" id="credits"><h2>Credits and provenance</h2>
+<div class="grid c2">{"".join(credits)}</div></section>
+</main>""",footer("en"),page_end(extra=f'<script src="{ROOT}inventory.js"></script>')]
 
 write("archive-review.html", page_evidence())
 
