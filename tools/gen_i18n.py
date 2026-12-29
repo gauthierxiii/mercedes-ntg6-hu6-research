@@ -640,7 +640,7 @@ LOGO_SVG = ('<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hi
             '<rect x="6" y="12" width="36" height="24" rx="5" fill="none" stroke="url(#g)" stroke-width="3"/>'
             '<rect x="12" y="17" width="24" height="14" rx="2" fill="url(#g)" opacity="0.9"/></svg>')
 
-NAV_ITEMS = [("index","nav_home"),("plain","nav_plain"),("aa","nav_aa"),("cp","nav_cp"),("wireless","nav_wireless"),("models","nav_models"),("how","nav_how"),("status","nav_status")]
+NAV_ITEMS = [("index","nav_home"),("plain","nav_plain"),("aa","nav_aa"),("cp","nav_cp"),("wireless","nav_wireless"),("models","nav_models"),("how","nav_how"),("renderer",None),("status","nav_status")]
 
 def lang_links(kind, slug, active_lang):
     inner = ""
@@ -655,7 +655,11 @@ def nav_links(lang, active):
     out = ""
     for k,label in NAV_ITEMS:
         cur = ' class="active" aria-current="page"' if k==active else ""
-        out += f'<a{cur} href="{href(lang,k)}">{t(lang,label)}</a>'
+        if k == "renderer":
+            title = "Projection Renderer" + (" · EN" if lang != "en" else "")
+            out += f'<a{cur} href="{href(lang,k)}" lang="en" hreflang="en">{title}</a>'
+        else:
+            out += f'<a{cur} href="{href(lang,k)}">{t(lang,label)}</a>'
     return out
 
 def header(lang, active, kind, slug=None):
@@ -1237,7 +1241,7 @@ def page_renderer():
     top = head("en",title+" v0.1 · NTG6",desc,"HU6, MBUX, projection, viewport",absurl("en","renderer"),"renderer")
     policy = LOCAL_POLICY.replace("connect-src", "media-src blob:; img-src blob:; connect-src")
     top = top.replace("<head>", "<head>\n"+policy)
-    hero = inner_top("en","","renderer",None,title,[icon("display"),icon("expand")],
+    hero = inner_top("en","renderer","renderer",None,title,[icon("display"),icon("expand")],
         "Offline lab · v0.1",title,f'<p class="lede">{desc}</p>',
         '<p class="updated">Browser preview only · No vehicle connection or CarPlay session · API 081 unverified</p>')
     return [top,hero,f"""
