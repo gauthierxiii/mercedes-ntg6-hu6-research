@@ -6,7 +6,27 @@ The recovered record describes an attempt to display native Apple CarPlay across
 
 A local review of ntg6_full_package.zip found 38 entries with 37 distinct contents. All entries passed their ZIP integrity checks. Those checks cannot establish authorship, safety or vehicle compatibility. The archive attributes the material to Dr.Binary. We could not independently verify that attribution or identify a redistribution license for the collection.
 
-The inventory below describes the supplied files in archive order. Sizes refer to uncompressed bytes. We have withheld the original code, conversation, private identifiers and raw attachments. No supplied code was executed for this review.
+The inventory below describes the supplied files in archive order. Sizes refer to uncompressed bytes. This review does not reproduce code, conversation text, private identifiers or raw attachments. The project’s MIT tools are separate from the contributed material. No supplied code was executed for this review.
+
+## Credits and provenance
+
+- **Radu Motspan (Kaspersky)** discovered [CVE-2023-34404](https://github.com/klsecservices/Advisories/blob/master/K-Mercedes-Benz-2023-009.md), according to Kaspersky advisory K-Mercedes-Benz-2023-009. The advisory names NetworkService. It does not document a fullscreen change or validate an API 081 build.
+- **Dr.Binary** is the name used by the archive overview and README for the source conversation. This attribution does not establish who wrote each script, who assembled the ZIP or whether the authors approved redistribution.
+- **ninja-** described a possible link between RemoteUI and CarPlay geometry in [CatPlay issue 30](https://github.com/catplay-labs/catplay/issues/30#issuecomment-6881552471). The comment names MonitorService. The discrepancy with the advisory remains unresolved.
+- **time4cs and project contributors** prepared this independent inventory, assessment and local measurement tools. No endorsement by the people named above is implied.
+
+## Reading the inventory
+
+The collection has 26 Python files, nine Markdown documents including the transcript, two JSON records and one compressed HTML page. One pair of Python files is byte-identical. Multiple copies of a conversation or script do not provide independent corroboration.
+
+| Category | Entries | What the record can show |
+| --- | --- | --- |
+| Recovery notes | 1–3 | The compiler’s account of the collection and its history. |
+| Conversation material | 4–7 | Several representations of a single conversation. Private details are excluded from this review. |
+| Display proposals | 8–9 | Two descriptions of intended CarPlay stream behavior. Neither supplies a measured ECE result. |
+| Configuration and system scripts | 10–27 | Eighteen artifacts covering configuration, system activation and storage changes. Their presence cannot establish which changes are necessary for fullscreen. Entries 23 and 25 are identical. |
+| Verification utilities | 28–33 | Six Python files associated with comparison and internal checks. Static checks do not measure display behavior. |
+| Written reports | 34–38 | Five reports on compatibility, file changes, regions, outcomes and verification. The final report leaves the display test open. |
 
 ## How projection fits together
 

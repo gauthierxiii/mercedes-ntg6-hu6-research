@@ -53,7 +53,7 @@ while queue:
                 queue.append(dest)
 assert seen == pages.keys(), pages.keys() - seen
 assert "backup" in pages["configuration-explorer.html"].ids
-assert {"inventory", "evidence"} <= pages["archive-review.html"].ids
+assert {"inventory", "evidence", "credits", "fileQuery", "fileType"} <= pages["archive-review.html"].ids
 assert {"panel", "mode", "demo", "stats", "full"} <= pages["projection-renderer.html"].ids
 files = list(site.rglob("llms.txt"))
 assert len(files) >= 15
