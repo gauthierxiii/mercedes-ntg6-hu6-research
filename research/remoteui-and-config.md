@@ -2,6 +2,38 @@
 
 This note collects contributor reports about where projection layout appears to be controlled on HU6. It combines an offline static review of a Windows application with a separate live bench observation on a parked vehicle. No modification was applied to a head unit for this note, and no proprietary payload is reproduced here. Treat every path and field as a reported observation, not a verified write procedure.
 
+## API 081 evidence review
+
+**29 December 2026 · European HU6 (ECE) · Native Apple CarPlay**
+
+**Compatibility with msg153 remains unverified.** We found no publicly verifiable stock RemoteUI sample tied to an exact European API 081 software build. We did not run either script or test a modified head unit. The available evidence supports investigating stream dimensions but cannot establish a working fullscreen result.
+
+### What the recovered record shows
+
+We reviewed the Python source and documentation in a community-supplied archive, `ntg6_full_package.zip`. Its 38 entries include a recovered conversation, code and reports. None of the individual entries was an ELF executable. The archive provides neither a matched pair of RemoteUI executables nor a documented API 081 trial. Its provenance has not been independently authenticated.
+
+| Source | Static observation | Limit of the evidence |
+| --- | --- | --- |
+| `carplay_fullscreen_msg139.py` | Describes a change from a 1280 × 720 stream to 1920 × 720. | Its separate viewport stretching proposal requires an HMI frontend that the script does not implement. |
+| `carplay_fullscreen_msg153.py` | Considers several possible source dimensions and includes a reporting mode. | Broader detection does not prove that the correct CarPlay profile is selected on a particular build. |
+| `verification/reports/RESUMEN_FINAL.md` | The author records a RemoteUI change as applied, with testing pending. | No verified projection session establishes the negotiated dimensions, visible content or touch alignment. |
+
+Both scripts concern RemoteUI. Neither directly edits `carplay25.ini` or `libconn_carplay.so`. This leaves open whether other implementations also change configuration files. Both calculate an output SHA-256 digest. There is no demonstrated link between that digest and [MBTools FullscreenSha256](fullscreen-state.md). The archive's QML shorthand overstates the evidence for an implemented frontend change. These observations concern Apple CarPlay only.
+
+The [12.3-inch factory observation](firmware-compatibility.md) reports a **1280 × 708 visible window** on a 1920 × 720 panel. The **1280 × 720 stream** described in msg139 is a different quantity. The 12-pixel difference alone establishes neither cropping nor incompatibility. A fullscreen screenshot alone also cannot distinguish stretching from a wider negotiated stream.
+
+### Public source checks
+
+- The [CatPlay discussion](https://github.com/catplay-labs/catplay/issues/30#issuecomment-6881552471) associates RemoteUI with CarPlay geometry. The comment provides no stock sample or matched API 081 result. The recovered material may share the same source.
+- We checked GitHub code and issues for RemoteUI with NTG6, HU6 and carplay25.ini, plus the visible file trees and release asset names of [CatPlay](https://github.com/catplay-labs/catplay) and [cp2cl](https://github.com/0x5e/cp2cl). No candidate met the provenance requirement. Code search does not cover every binary or attachment.
+- The [Mercedes community discussion](https://www.reddit.com/r/mercedes_benz/comments/1y8odq2/mercedes_mbux_ntg6_carplay_fullscreen_selbst/) describes a need for original files. The [AutoGMT discussion](https://autogmt.com/threads/carplay-full-screen-with-ntg6.1762/) includes adapter and commercial reports. Neither provides a verified before/after comparison for msg153 on ECE API 081.
+
+### Evidence needed to change this assessment
+
+For an authorized stock backup, record the exact HU software build, region, API, independently confirmed FreshUp version, panel and connection mode. A stock copy alone can establish a baseline. To assess the displayed result, pair it with an authorized observation on the same unit and build, including the negotiated stream if known, measured viewport, map coverage at fixed zoom and touch alignment. Record any other changes separately.
+
+Use [Backup Analyzer](https://time4cs.github.io/mercedes-ntg6-hu6-research/configuration-explorer.html#backup) locally and share only redacted results in [issue #16](https://github.com/time4cs/mercedes-ntg6-hu6-research/issues/16). Keep executables, hashes, backups, serial numbers and private logs local.
+
 ## A reported two-layer model
 
 A contributor's static review suggests that the sold fullscreen change is not a single edit but two layers applied together:
