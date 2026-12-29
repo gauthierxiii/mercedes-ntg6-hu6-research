@@ -563,6 +563,7 @@ MLABEL = {m[0]:m[5] for m in MODELS}
 def root_for(lang):
     return ROOT + ("" if lang=="en" else lang+"/")
 def href(lang, kind, slug=None):
+    if kind=="renderer": return ROOT+"projection-renderer.html"
     if kind=="evidence": return ROOT+"archive-review.html"
     if kind=="explorer": return ROOT+"configuration-explorer.html"
     if kind=="index":  return root_for(lang)+"index.html"
@@ -1073,7 +1074,7 @@ RESEARCH_SLUGS = ["firmware-compatibility","root-and-fullscreen-architecture","u
 def research_list(lang):
     items="".join(f'<li><a href="{REPO}/blob/main/research/{f}.md">{t(lang,f"r{i}_t")}</a><br>{t(lang,f"r{i}_d")}</li>'
                   for i,f in enumerate(RESEARCH_SLUGS,1))
-    evidence = f'<p class="more"><a href="{href(lang,"evidence")}">HU6 archive review · API 081 and FreshUp</a></p>' if lang=="en" else ""
+    evidence = f'<p class="more"><a href="{href(lang,"evidence")}">HU6 archive review · API 081 and FreshUp</a> · <a href="{href(lang,"renderer")}">Projection Renderer</a></p>' if lang=="en" else ""
     return f"""<section class="glass pad" id="research"><h2>{t(lang,'how_research_h')}</h2>{evidence}
 <p class="sub">{t(lang,'how_research_d')}</p>
 <ul class="clean cols">{items}</ul></section>"""
@@ -1218,13 +1219,55 @@ def page_wireless(lang):
 {page_end()}"""
     return [head(lang,title,desc,kw,canonical,"wireless",jsonld=jl), b]
 
+LOCAL_POLICY = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+
+def page_renderer():
+    import zipfile
+    source = PROJECT / "tools/projection"
+    offline = (source / "index.html").read_text(encoding="utf-8")
+    # Keep one set of controls and one playback implementation for both builds.
+    controls = offline.split("<!-- controls -->",1)[1].split("<!-- /controls -->",1)[0]
+    scripts = offline.split("<!-- scripts -->",1)[1].split("<!-- /scripts -->",1)[0]
+    shutil.copyfile(source / "projection.js", OUT / "projection.js")
+    with zipfile.ZipFile(OUT / "hu6-projection-v0.1.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in ("index.html","projection.js","test.cjs","README.md","LICENSE"):
+            archive.write(source / name, name)
+    title = "HU6 Projection Renderer"
+    desc = "Preview a local image or video on a 1920 × 720 reference panel. Compare scaling modes and check touch coordinates."
+    top = head("en",title+" v0.1 · NTG6",desc,"HU6, MBUX, projection, viewport",absurl("en","renderer"),"renderer")
+    policy = LOCAL_POLICY.replace("connect-src", "media-src blob:; img-src blob:; connect-src")
+    top = top.replace("<head>", "<head>\n"+policy)
+    hero = inner_top("en","","renderer",None,title,[icon("display"),icon("expand")],
+        "Offline lab · v0.1",title,f'<p class="lede">{desc}</p>',
+        '<p class="updated">Browser preview only · No vehicle connection or CarPlay session · API 081 unverified</p>')
+    return [top,hero,f"""
+<section class="glass pad renderer" aria-label="Projection preview">
+{controls}
+<p class="sub after">Media stays in this tab. Videos play silently. Tap the preview to map a point back to the source. Press Escape to leave fullscreen.</p>
+</section>
+<section class="glass pad"><h2>Read the test pattern</h2>
+<div class="grid c3">
+<div class="card"><h3>Fit</h3><p>Keep both circles round and all four edges visible. A narrower image leaves space on each side.</p></div>
+<div class="card"><h3>Crop</h3><p>Fill the panel while keeping the circles round. Check which edge markers disappear.</p></div>
+<div class="card"><h3>Stretch</h3><p>Fill the panel with the full image. Unequal horizontal and vertical scales turn circles into ovals.</p></div>
+</div>
+<p class="sub after">The 1280 × 708 preset models a reported visible window. The 1280 × 720 preset models a stream. Matching panel dimensions alone cannot establish extra map coverage.</p></section>
+<section class="glass pad"><h2>Run locally or inspect the source</h2>
+<p class="sub">Download the MIT-licensed viewer, extract the ZIP and open index.html. The kit includes geometry tests and requires no installation for playback.</p>
+<div class="btns"><a class="cta" href="hu6-projection-v0.1.zip" download>Download v0.1</a>
+<a class="cta ghost" href="{REPO}/tree/main/tools/projection">Source on GitHub ↗</a>
+<a class="cta ghost" href="archive-review.html">HU6 evidence</a></div></section>
+</main>""",footer("en"),page_end(extra=scripts)]
+
+write("projection-renderer.html", page_renderer())
+
 def page_explorer():
     with open(PROJECT / "site/templates/explorer.template.html", encoding="utf-8") as source:
         style, content = source.read().split("</style>", 1)
     desc = "Inspect backup archives and compare CarPlay or Android Auto display settings locally in your browser."
     top = head("en", "NTG6 Configuration Explorer · Backup Analyzer", desc,
                "NTG6, HU6, CarPlay, Android Auto", absurl("en","explorer"), "explorer")
-    policy = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://db.onlinewebfonts.com https://cdnjs.cloudflare.com; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+    policy = LOCAL_POLICY
     top = top.replace("<head>", "<head>\n"+policy).replace("</head>", style+"</style>\n</head>")
     hero = inner_top("en","","explorer",None,"Configuration Explorer",[APPLE,ANDROID],
                      "Local processing · v0.4","Configuration Explorer",f'<p class="lede">{desc}</p>')
@@ -1270,7 +1313,7 @@ def page_evidence():
 <section class="glass pad"><h2>Stream, window and panel</h2>
 <div class="grid c2">{screen("Observed window · 1280 × 708")}{screen("Proposed full width · 1920 × 720",True)}</div>
 {paragraphs(section(review,"How projection fits together"))}
-<p class="more"><a href="{REPO}/blob/main/research/remoteui-and-config.md#api-081-evidence-review">RemoteUI architecture and sources ↗</a></p></section>
+<p class="more"><a href="{REPO}/blob/main/research/remoteui-and-config.md#api-081-evidence-review">RemoteUI architecture and sources ↗</a> · <a href="projection-renderer.html">Try the Projection Renderer</a></p></section>
 <section class="glass pad"><h2>CarPlay scripts and reported results</h2>
 {table("CarPlay reports",comparison,3)}
 {paragraphs(comparison.split(chr(10)*2)[-1])}</section>
@@ -1332,6 +1375,7 @@ for lang in LANGS:
     rows.append(sm_url(absurl(lang,"sec"),"sec",None,"0.7"))
     rows.append(sm_url(absurl(lang,"status"),"status",None,"0.7"))
     rows.append(sm_url(absurl(lang,"wireless"),"wireless",None,"0.8"))
+rows.append(f"  <url><loc>{BASE}/projection-renderer.html</loc></url>")
 rows.append(f"  <url><loc>{BASE}/archive-review.html</loc></url>")
 rows.append(f"  <url><loc>{BASE}/configuration-explorer.html</loc></url>")
 sm=('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1404,5 +1448,5 @@ for L in LANGS:
     with open(os.path.join(out_dir, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(doc)
 
-n_pages = len(LANGS)*(9+len(MODELS)) + 2
+n_pages = len(LANGS)*(9+len(MODELS)) + 3
 print("WROTE %d languages, %d pages total, sitemap %d urls" % (len(LANGS), n_pages, len(rows)))

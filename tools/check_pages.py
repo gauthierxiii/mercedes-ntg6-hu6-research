@@ -29,7 +29,7 @@ class Page(HTMLParser):
 
 pages = {p.relative_to(site).as_posix(): Page(p) for p in site.rglob("*.html")}
 urls = {e.text for e in ElementTree.parse(site / "sitemap.xml").iterfind(".//{*}loc")}
-assert len(pages) >= 422 and urls == {base + name for name in pages}, "Sitemap mismatch"
+assert len(pages) >= 423 and urls == {base + name for name in pages}, "Sitemap mismatch"
 seen = set()
 queue = ["index.html"]
 while queue:
@@ -54,6 +54,7 @@ while queue:
 assert seen == pages.keys(), pages.keys() - seen
 assert "backup" in pages["configuration-explorer.html"].ids
 assert {"inventory", "evidence"} <= pages["archive-review.html"].ids
+assert {"panel", "mode", "demo", "stats", "full"} <= pages["projection-renderer.html"].ids
 files = list(site.rglob("llms.txt"))
 assert len(files) >= 15
 for path in files:

@@ -136,3 +136,17 @@ footer .foot-grid>div:first-child{max-width:42ch}
 .foot-grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
 hr.sep{border:0;border-top:1px solid rgba(255,255,255,.14);margin:20px 0 14px}
 footer .updated{margin:0}
+
+/* HU6 Projection Renderer */
+.renderer nav,.renderer aside{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.renderer nav{margin-bottom:18px}
+.renderer :is(button,select){font:inherit;font-size:15px;max-width:100%;border-radius:24px;padding:10px 15px;cursor:pointer;background:var(--tile);color:var(--text);border:1px solid var(--panel-brd)}
+.renderer option{background:#121420;color:white}
+.renderer :is(button,select):hover{border-color:var(--good)}
+.renderer #open{background:white;color:#101320;font-weight:600}
+.renderer canvas{display:block;width:100%;aspect-ratio:8/3;object-fit:contain;touch-action:none;border-radius:12px;cursor:crosshair;outline:1px solid var(--panel-brd)}
+.renderer canvas:fullscreen{height:100%;border-radius:0;background:#000}
+.renderer aside{justify-content:space-between;margin:20px 0;color:var(--body);font-size:14px}
+.renderer strong{display:block;color:white;font-size:18px;font-variant-numeric:tabular-nums}
+.renderer output{display:block;font:14px monospace;color:var(--good)}
+@media(max-width:600px){.renderer aside{display:grid;grid-template-columns:1fr 1fr}.renderer nav>*{width:100%}}

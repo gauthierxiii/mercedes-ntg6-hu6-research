@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: '24'
       - run: python3 -m unittest discover -s tests
+      - run: node tools/projection/test.cjs
       - run: python3 tools/gen_i18n.py
       - run: python3 tools/check_pages.py
       - uses: actions/upload-pages-artifact@v5
