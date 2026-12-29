@@ -118,7 +118,7 @@ The contributor reports USB Ethernet, saved hotspot settings, automatic Wi-Fi re
 
 - [Compare HU6 releases](research/firmware-compatibility.md) including 080, 081, FreshUp 3.7 and FreshUp 4.
 - [Measure the projection area](research/fullscreen-coding.md) and evaluate documented DTS Monaco variant parameters.
-- [Map RemoteUI and the projection configuration](research/remoteui-and-config.md) reported by contributors.
+- [RemoteUI and projection configuration](research/remoteui-and-config.md) · [API 081 evidence review](research/remoteui-and-config.md#api-081-evidence-review) — msg139 and msg153 compared, ECE compatibility unverified.
 - [Understand the two-phase architecture](research/root-and-fullscreen-architecture.md): privileged access versus the fullscreen change.
 - [Find the fullscreen change](research/finding-the-fullscreen-change.md) with the config-only test and an offline binary diff.
 - [Read the prior public research](research/prior-research-and-references.md): disclosed security work, CVEs, and open-source projection projects.

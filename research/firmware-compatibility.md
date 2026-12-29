@@ -6,6 +6,8 @@
 | 081 | Unknown | Unknown | Untested | Untested | Pending |
 | 081 | Unknown | 12.3″, panel reported 1920×720 | Factory window reported 1280×708 | Untested | Contributor live observation, parked vehicle |
 
+**ECE API 081 · msg153** remains untested. The [RemoteUI evidence review](remoteui-and-config.md#api-081-evidence-review) explains why the stock window measurement cannot establish compatibility.
+
 These rows are starting examples. Add any NTG6 / HU6 configuration, including other API levels and display sizes.
 
 For the 12.3″ row, a contributor reported that the Apple CarPlay window rendered at 1280×708 inside a 1920×720 panel, measured against a phone screenshot taken during projection. A separate destination resolution of 900×540 was reported with an unknown role. This describes a factory session, not a modified one. See [RemoteUI and configuration](remoteui-and-config.md).
