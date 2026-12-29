@@ -13,3 +13,12 @@ These rows are starting examples. Add any NTG6 / HU6 configuration, including ot
 For the 12.3″ row, a contributor reported that the Apple CarPlay window rendered at 1280×708 inside a 1920×720 panel, measured against a phone screenshot taken during projection. A separate destination resolution of 900×540 was reported with an unknown role. This describes a factory session, not a modified one. See [RemoteUI and configuration](remoteui-and-config.md).
 
 Record FreshUp 3.7 or FreshUp 4 only when independently observed alongside a build. Keep separate rows for different panels and connection modes. Link each result to a redacted report. Mark a result replicated only after a second independent observation on the same configuration.
+
+## European API 081 evidence
+
+| FreshUp | Stock build verified | msg139 | msg153 |
+| --- | --- | --- | --- |
+| FUP3 family | No matched sample | Untested | Untested |
+| FUP4 | No matched sample | Untested | Untested |
+
+These are separate research questions. Neither row establishes that a particular car runs that release. Record the exact minor version when available in the [build form](hu6-build-evidence.md). See the [archive review](archive-review.md).

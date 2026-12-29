@@ -29,3 +29,9 @@ language menu. Header, hero and closing markup come from the shared `header()`,
 ## Paired map measurements
 
 See [the worked example](../research/paired-projection.md). Run `python3 -m unittest discover -s tests` from the repository root to check the viewport and paired-view calculations.
+
+## Archive review and offline kit
+
+Edit the English inventory and findings in [archive-review.md](../research/archive-review.md). The Pages generator uses its headings and tables, the two FreshUp rows in the [compatibility matrix](../research/firmware-compatibility.md), and the [build form](../research/hu6-build-evidence.md). Keep the original archive outside the checkout.
+
+The [offline kit](https://time4cs.github.io/mercedes-ntg6-hu6-research/hu6-offline-tools.zip) bundles the local comparison page, its assets, the blank form and two Python measurement tools. Open `configuration-explorer.html` to compare authorized backups. Use `python3 viewport.py --help` for panel coverage and `python3 compare_view.py --help` for paired map observations. Site links and external fonts require a connection.
